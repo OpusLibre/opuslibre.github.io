@@ -6,6 +6,9 @@
  */
 export const SITE = "opuslibre.github.io";
 
+/** Signature of every document (user 27/11/2026, CLAUDE.md): « Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre ». */
+export const signature = (licenceLabel) => `Opus Libre - https://${SITE} - ${licenceLabel} Partition libre`;
+
 const LICENCES = {
   "CC0-1.0": {
     label: "CC0 1.0",
@@ -50,7 +53,8 @@ export function credit(meta, composer, slug) {
     licenceUrl: licence.url,
     url,
     version,
-    short: `${composer.short} — ${meta.titre} · ${versionText} · Opus Libre · ${licence.label} partition libre · ${SITE}`,
+    signature: signature(licence.label),
+    short: `${composer.short} — ${meta.titre} · ${versionText} · ${signature(licence.label)}`,
   };
 }
 
@@ -63,7 +67,7 @@ const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 
 /** MusicXML with the credit in <identification> (rights, encoding software, source, licence). */
 export function musicxmlWithCredit(source, c) {
-  const rights = `<rights>${xml(`${c.licence} — ${c.licenceText} ${c.licenceUrl}`)}</rights>`;
+  const rights = `<rights>${xml(c.signature)}</rights><rights>${xml(`${c.licence} — ${c.licenceText} ${c.licenceUrl}`)}</rights>`;
   const misc = `<miscellaneous><miscellaneous-field name="licence">${xml(c.licence)}</miscellaneous-field><miscellaneous-field name="url">${xml(`https://${c.url}`)}</miscellaneous-field></miscellaneous>`;
   const block = (inner) => `<identification>${inner}</identification>`;
   const m = /<identification>([\s\S]*?)<\/identification>/.exec(source);

@@ -25,7 +25,7 @@ import midiPkg from "@tonejs/midi";
 import { credit, musicxmlWithCredit, ascii } from "./credit.mjs";
 const { Midi } = midiPkg;
 
-const PIPELINE_VERSION = "3";
+const PIPELINE_VERSION = "4";
 const root = path.resolve(import.meta.dirname, "..");
 const scoresDir = path.join(root, "contenus/partitions");
 const outFiles = path.join(root, "build/files");
@@ -113,8 +113,8 @@ function renderPdf(toolkit, c, logo) {
       doc.font("Times-Bold").fontSize(7.6).fillColor("#111111").text(c.title, x, top + 6, { width, continued: true, lineGap: 1.2 })
         .font("Times-Roman").fillColor(grey).text(` · ${c.details}`);
       doc.text(c.source, { width, lineGap: 1.2 });
-      doc.font("Times-Bold").fillColor("#111111").text(`${c.licence} `, { width, continued: true, lineGap: 1.2 })
-        .font("Times-Roman").fillColor(grey).text(`${c.licenceText} ${c.url}`);
+      doc.font("Times-Bold").fillColor("#111111").text(c.signature, { width, continued: true, lineGap: 1.2 })
+        .font("Times-Roman").fillColor(grey).text(` · ${c.licenceText.replace(/^Partition libre\s*:\s*/, "")} ${c.url}`);
     } else {
       doc.font("Times-Roman").fontSize(7.4).fillColor(grey).text(c.short, x, top + 10, { width });
     }
@@ -162,7 +162,7 @@ for (const slug of slugs) {
   const c = credit(meta, composers[meta.artiste], slug);
   // MIDI: copyright and source in the header (ASCII: MIDI text has no declared encoding).
   const midiDoc = new Midi(Buffer.from(tk.renderToMIDI(), "base64"));
-  midiDoc.header.meta.push({ type: "copyrightNotice", text: ascii(`${c.licence} - Opus Libre, ${c.url}`), ticks: 0 });
+  midiDoc.header.meta.push({ type: "copyrightNotice", text: ascii(c.signature), ticks: 0 });
   midiDoc.header.meta.push({ type: "text", text: ascii(`${c.title}. ${c.source} ${c.licenceText}`), ticks: 0 });
   const midi = Buffer.from(midiDoc.toArray());
 

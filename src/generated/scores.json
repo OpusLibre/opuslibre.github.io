@@ -1,7 +1,7 @@
 {
   "au-clair-de-la-lune": {
-    "key": "051fe641e7493a48",
-    "base": "/p/au-clair-de-la-lune/051fe641e7493a48/",
+    "key": "08146d0f7ab7ccac",
+    "base": "/p/au-clair-de-la-lune/08146d0f7ab7ccac/",
     "meta": {
       "titre": "Au clair de la lune",
       "oeuvre": "au-clair-de-la-lune",
@@ -22,14 +22,15 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
       "url": "opuslibre.github.io/fr/partitions/au-clair-de-la-lune/",
       "version": "Débutant",
-      "short": "Traditionnel — Au clair de la lune · version Débutant · Opus Libre · CC0 1.0 partition libre · opuslibre.github.io"
+      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
+      "short": "Traditionnel — Au clair de la lune · version Débutant · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
     },
     "staves": 1,
     "annotations": 0
   },
   "bach-bwv-846-preludio": {
-    "key": "fb023c7c48fb38eb",
-    "base": "/p/bach-bwv-846-preludio/fb023c7c48fb38eb/",
+    "key": "31c08018a78b733d",
+    "base": "/p/bach-bwv-846-preludio/31c08018a78b733d/",
     "meta": {
       "titre": "Prélude en ut majeur (mesures 1–8)",
       "oeuvre": "bach-bwv-846-preludio-in-do-maggiore",
@@ -52,14 +53,15 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
       "url": "opuslibre.github.io/fr/partitions/bach-bwv-846-preludio/",
       "version": "Original",
-      "short": "J. S. Bach — Prélude en ut majeur (mesures 1–8) · version Original · Opus Libre · CC0 1.0 partition libre · opuslibre.github.io"
+      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
+      "short": "J. S. Bach — Prélude en ut majeur (mesures 1–8) · version Original · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
     },
     "staves": 2,
     "annotations": 7
   },
   "brahms-symphonie-3-poco-allegretto-avance": {
-    "key": "e61d7ca190a05645",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-avance/e61d7ca190a05645/",
+    "key": "972ca2f599fa290e",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-avance/972ca2f599fa290e/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -82,14 +84,15 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
       "url": "opuslibre.github.io/fr/partitions/brahms-symphonie-3-poco-allegretto-avance/",
       "version": "Avancé",
-      "short": "J. Brahms — Poco allegretto · version Avancé · Opus Libre · CC0 1.0 partition libre · opuslibre.github.io"
+      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
+      "short": "J. Brahms — Poco allegretto · version Avancé · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
     },
     "staves": 2,
     "annotations": 0
   },
   "brahms-symphonie-3-poco-allegretto-debutant": {
-    "key": "9a9b765bd1902209",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-debutant/9a9b765bd1902209/",
+    "key": "57808024e890982c",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-debutant/57808024e890982c/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -112,14 +115,15 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
       "url": "opuslibre.github.io/fr/partitions/brahms-symphonie-3-poco-allegretto-debutant/",
       "version": "Débutant",
-      "short": "J. Brahms — Poco allegretto · version Débutant · Opus Libre · CC0 1.0 partition libre · opuslibre.github.io"
+      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
+      "short": "J. Brahms — Poco allegretto · version Débutant · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
     },
     "staves": 2,
     "annotations": 0
   },
   "brahms-symphonie-3-poco-allegretto-intermediaire": {
-    "key": "fbf86f8cf3ed01be",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-intermediaire/fbf86f8cf3ed01be/",
+    "key": "e1fc12e7b4d92ddf",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-intermediaire/e1fc12e7b4d92ddf/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -142,14 +146,15 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
       "url": "opuslibre.github.io/fr/partitions/brahms-symphonie-3-poco-allegretto-intermediaire/",
       "version": "Intermédiaire",
-      "short": "J. Brahms — Poco allegretto · version Intermédiaire · Opus Libre · CC0 1.0 partition libre · opuslibre.github.io"
+      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
+      "short": "J. Brahms — Poco allegretto · version Intermédiaire · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
     },
     "staves": 2,
     "annotations": 0
   },
   "brahms-symphonie-3-poco-allegretto-original": {
-    "key": "cee7b3dfd56a9521",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-original/cee7b3dfd56a9521/",
+    "key": "76cd58f39b462301",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-original/76cd58f39b462301/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -173,7 +178,8 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
       "url": "opuslibre.github.io/fr/partitions/brahms-symphonie-3-poco-allegretto-original/",
       "version": "Réduction (Singer)",
-      "short": "J. Brahms — Poco allegretto · Réduction (Singer) · Opus Libre · CC0 1.0 partition libre · opuslibre.github.io"
+      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
+      "short": "J. Brahms — Poco allegretto · Réduction (Singer) · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
     },
     "staves": 2,
     "annotations": 0

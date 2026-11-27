@@ -9,7 +9,8 @@
 - Tout document produit pour Opus Libre porte : **Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre**.
   - PDF LilyPond : pied de page sur chaque page, `copyright` et `tagline` (`tools/gravure/sign.py`).
   - MusicXML livré : `<identification><rights>`.
-  - PDF du site (Verovio, `scripts/build-scores.mjs`) : le cartouche de `scripts/credit.mjs` (Opus Libre, licence, adresse).
+  - Site (`scripts/credit.mjs` `signature()`, utilisé par `scripts/build-scores.mjs`) : PDF (cartouche de la page 1 et pied des
+    pages suivantes), MusicXML téléchargé (`<rights>`), MIDI (copyright). La licence suit celle du `meta.md` (CC0 1.0, CC BY 4.0).
 
 ## Gravure LilyPond (27/11/2026)
 

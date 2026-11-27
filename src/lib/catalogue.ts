@@ -42,7 +42,7 @@ export type Entry = {
 };
 
 /** Origin and licence block, built by scripts/credit.mjs. */
-export type Credit = { title: string; details: string; source: string; licence: string; licenceText: string; licenceUrl: string; url: string; version: string; short: string };
+export type Credit = { title: string; details: string; source: string; licence: string; licenceText: string; licenceUrl: string; url: string; version: string; short: string; signature: string };
 
 type Generated = Record<string, { base: string; staves: number; annotations: number; meta: Record<string, string>; credit: Credit }>;
 
