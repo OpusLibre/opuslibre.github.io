@@ -22,21 +22,21 @@
     </scaling>
   </defaults>
   <part-list>
-    <score-part id="P086614da4562e4aee9ac551c1bf4c9d8">
+    <score-part id="P55acb31b3a18dd13f6a986a5c62ad7cb">
       <part-name />
       <part-abbreviation>Pno</part-abbreviation>
-      <score-instrument id="Id850521093d0db5f78facd606d729dbe">
+      <score-instrument id="If821a2938314d57138f1821c4beec11e">
         <instrument-name>Piano</instrument-name>
         <instrument-abbreviation>Pno</instrument-abbreviation>
       </score-instrument>
-      <midi-instrument id="Id850521093d0db5f78facd606d729dbe">
+      <midi-instrument id="If821a2938314d57138f1821c4beec11e">
         <midi-channel>1</midi-channel>
         <midi-program>1</midi-program>
       </midi-instrument>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P086614da4562e4aee9ac551c1bf4c9d8">
+  <part id="P55acb31b3a18dd13f6a986a5c62ad7cb">
     <!--========================= Measure 0 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -1619,15 +1619,6 @@
     </measure>
     <!--========================= Measure 12 =========================-->
     <measure implicit="no" number="13">
-      <direction>
-        <direction-type>
-          <dynamics default-x="-36" default-y="-80">
-            <f />
-          </dynamics>
-        </direction-type>
-        <staff>1</staff>
-        <sound dynamics="88" />
-      </direction>
       <note>
         <pitch>
           <step>E</step>
@@ -1735,6 +1726,15 @@
     </measure>
     <!--========================= Measure 13 =========================-->
     <measure implicit="no" number="14">
+      <direction>
+        <direction-type>
+          <dynamics default-x="-36" default-y="-80">
+            <f />
+          </dynamics>
+        </direction-type>
+        <staff>1</staff>
+        <sound dynamics="88" />
+      </direction>
       <note>
         <rest measure="yes" />
         <duration>20160</duration>

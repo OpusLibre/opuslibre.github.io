@@ -22,21 +22,21 @@
     </scaling>
   </defaults>
   <part-list>
-    <score-part id="Pcd7689e242861e54b13b41a2bf15746d">
+    <score-part id="P6d2f623baca9263a68665a55697a47c1">
       <part-name />
       <part-abbreviation>Pno</part-abbreviation>
-      <score-instrument id="Ifdac377d5a493c6dc044dd971bd32c71">
+      <score-instrument id="I5f4cb2f6fe52a55496f4152fc77c8db7">
         <instrument-name>Piano</instrument-name>
         <instrument-abbreviation>Pno</instrument-abbreviation>
       </score-instrument>
-      <midi-instrument id="Ifdac377d5a493c6dc044dd971bd32c71">
+      <midi-instrument id="I5f4cb2f6fe52a55496f4152fc77c8db7">
         <midi-channel>1</midi-channel>
         <midi-program>1</midi-program>
       </midi-instrument>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="Pcd7689e242861e54b13b41a2bf15746d">
+  <part id="P6d2f623baca9263a68665a55697a47c1">
     <!--========================= Measure 0 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -3963,15 +3963,6 @@
     </measure>
     <!--========================= Measure 12 =========================-->
     <measure implicit="no" number="13">
-      <direction>
-        <direction-type>
-          <dynamics default-x="-36" default-y="-80">
-            <f />
-          </dynamics>
-        </direction-type>
-        <staff>1</staff>
-        <sound dynamics="88" />
-      </direction>
       <note>
         <rest />
         <duration>1680</duration>
@@ -4320,6 +4311,15 @@
     </measure>
     <!--========================= Measure 13 =========================-->
     <measure implicit="no" number="14">
+      <direction>
+        <direction-type>
+          <dynamics default-x="-36" default-y="-80">
+            <f />
+          </dynamics>
+        </direction-type>
+        <staff>1</staff>
+        <sound dynamics="88" />
+      </direction>
       <note>
         <rest measure="yes" />
         <duration>20160</duration>

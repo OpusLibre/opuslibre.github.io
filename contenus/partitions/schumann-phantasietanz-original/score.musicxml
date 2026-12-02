@@ -152,11 +152,11 @@
         </backup>
       <direction placement="below">
         <direction-type>
-          <dynamics default-x="-4.18" default-y="-40" relative-x="4.95" relative-y="65.93">
+          <dynamics>
             <f/>
             </dynamics>
           </direction-type>
-        <staff>2</staff>
+        <staff>1</staff>
         <sound dynamics="87.78"/>
         </direction>
       <note default-x="100.25" default-y="-119.64">
@@ -1279,7 +1279,7 @@
         </barline>
       <direction placement="below">
         <direction-type>
-          <dynamics default-x="-3.4" default-y="-41.85" relative-x="-3.98" relative-y="-33.57">
+          <dynamics>
             <p/>
             </dynamics>
           </direction-type>
@@ -1288,7 +1288,7 @@
         </direction>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" default-y="-70.82" relative-x="3.19" spread="11.5" number="1"/>
+          <wedge type="crescendo" spread="11.5" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -1699,7 +1699,7 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <dynamics default-x="-0.7" default-y="-40" relative-x="-14.34" relative-y="-36.8">
+          <dynamics>
             <sf/>
             </dynamics>
           </direction-type>
@@ -3310,10 +3310,10 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" default-y="50.93" relative-x="3.78" spread="11.5" number="1"/>
+          <wedge type="crescendo" spread="11.5" number="1"/>
           </direction-type>
         <offset sound="yes">-8</offset>
-        <staff>2</staff>
+        <staff>1</staff>
         </direction>
       <note default-x="90.6" default-y="-167.71">
         <pitch>
@@ -3357,7 +3357,7 @@
           <wedge type="stop" number="1"/>
           </direction-type>
         <offset sound="yes">-8</offset>
-        <staff>2</staff>
+        <staff>1</staff>
         </direction>
       <backup>
         <duration>48</duration>
@@ -3391,7 +3391,7 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="diminuendo" default-y="-76.13" number="1"/>
+          <wedge type="diminuendo" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -4108,10 +4108,10 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" default-y="70.27" relative-x="1.76" spread="11.5" number="1"/>
+          <wedge type="crescendo" spread="11.5" number="1"/>
           </direction-type>
         <offset sound="yes">-4</offset>
-        <staff>2</staff>
+        <staff>1</staff>
         </direction>
       <note default-x="299.1" default-y="-148.98">
         <pitch>
@@ -4129,7 +4129,7 @@
         <direction-type>
           <wedge type="stop" number="1"/>
           </direction-type>
-        <staff>2</staff>
+        <staff>1</staff>
         </direction>
       <backup>
         <duration>48</duration>
@@ -4152,7 +4152,7 @@
         </barline>
       <direction placement="below">
         <direction-type>
-          <wedge type="diminuendo" default-y="-88.35" relative-x="9.38" number="1"/>
+          <wedge type="diminuendo" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -4564,7 +4564,7 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="diminuendo" default-y="-98.88" number="1"/>
+          <wedge type="diminuendo" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -4805,15 +4805,6 @@
           <tuplet type="start" bracket="yes"/>
           </notations>
         </note>
-      <direction placement="below">
-        <direction-type>
-          <dynamics default-x="-4.18" default-y="-86.38" relative-y="-20">
-            <f/>
-            </dynamics>
-          </direction-type>
-        <staff>1</staff>
-        <sound dynamics="87.78"/>
-        </direction>
       <note default-x="244.28" default-y="-20">
         <pitch>
           <step>B</step>
@@ -4973,11 +4964,11 @@
         </backup>
       <direction placement="below">
         <direction-type>
-          <dynamics default-x="-4.18" default-y="-97.74" relative-y="-20">
+          <dynamics>
             <f/>
             </dynamics>
           </direction-type>
-        <staff>2</staff>
+        <staff>1</staff>
         <sound dynamics="87.78"/>
         </direction>
       <note default-x="100.29" default-y="-119.64">
@@ -6092,7 +6083,7 @@
         </barline>
       <direction placement="below">
         <direction-type>
-          <dynamics default-x="-3.4" default-y="-77.77" relative-y="-20">
+          <dynamics>
             <p/>
             </dynamics>
           </direction-type>
@@ -6101,7 +6092,7 @@
         </direction>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" default-y="-93.17" relative-x="15.59" spread="11.5" number="1"/>
+          <wedge type="crescendo" spread="11.5" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -6498,7 +6489,7 @@
         </print>
       <direction placement="below">
         <direction-type>
-          <dynamics default-x="-0.7" default-y="-40" relative-x="9.02" relative-y="-44.93">
+          <dynamics>
             <sf/>
             </dynamics>
           </direction-type>
@@ -6521,7 +6512,7 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="diminuendo" default-y="-92.92" relative-x="-2.28" number="1"/>
+          <wedge type="diminuendo" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -7818,7 +7809,7 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" default-y="-84.57" relative-x="2.55" spread="11.5" number="1"/>
+          <wedge type="crescendo" spread="11.5" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -8189,7 +8180,7 @@
     <measure number="23" width="330.91">
       <direction placement="below">
         <direction-type>
-          <wedge type="diminuendo" default-y="-84.91" relative-x="9.91" number="1"/>
+          <wedge type="diminuendo" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
@@ -8903,10 +8894,10 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" default-y="59" relative-x="14.67" spread="11.5" number="1"/>
+          <wedge type="crescendo" spread="11.5" number="1"/>
           </direction-type>
         <offset sound="yes">-8</offset>
-        <staff>2</staff>
+        <staff>1</staff>
         </direction>
       <note default-x="503.1" default-y="-139.76">
         <pitch>
@@ -8925,7 +8916,7 @@
           <wedge type="stop" number="1"/>
           </direction-type>
         <offset sound="yes">-4</offset>
-        <staff>2</staff>
+        <staff>1</staff>
         </direction>
       <backup>
         <duration>48</duration>
@@ -8959,7 +8950,7 @@
         </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="diminuendo" default-y="-99.7" number="1"/>
+          <wedge type="diminuendo" number="1"/>
           </direction-type>
         <staff>1</staff>
         </direction>
