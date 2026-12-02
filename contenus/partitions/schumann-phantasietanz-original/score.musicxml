@@ -168,7 +168,7 @@
         </note>
       <direction placement="above">
         <direction-type>
-          <words default-y="31.3" relative-y="10">R.H.</words>
+          <words default-y="31.3" relative-y="10">m.d.</words>
           </direction-type>
         <staff>2</staff>
         </direction>
