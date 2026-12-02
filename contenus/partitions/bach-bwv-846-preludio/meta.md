@@ -5,6 +5,7 @@ artiste: bach
 niveau: original
 formation: piano
 reference: BWV 846
+date: "1722"
 recueil: "Le Clavier bien tempéré, livre I"
 ajout: 2026-11-07
 source: "Bach-Gesellschaft Ausgabe, Band 14 (1866), scan IMSLP"

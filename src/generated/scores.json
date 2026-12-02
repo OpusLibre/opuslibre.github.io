@@ -29,8 +29,8 @@
     "annotations": 0
   },
   "bach-bwv-846-preludio": {
-    "key": "31c08018a78b733d",
-    "base": "/p/bach-bwv-846-preludio/31c08018a78b733d/",
+    "key": "99dafc59e6d61e27",
+    "base": "/p/bach-bwv-846-preludio/99dafc59e6d61e27/",
     "meta": {
       "titre": "Prélude en ut majeur (mesures 1–8)",
       "oeuvre": "bach-bwv-846-preludio-in-do-maggiore",
@@ -38,6 +38,7 @@
       "niveau": "original",
       "formation": "piano",
       "reference": "BWV 846",
+      "date": "1722",
       "recueil": "Le Clavier bien tempéré, livre I",
       "ajout": "2026-11-07",
       "source": "Bach-Gesellschaft Ausgabe, Band 14 (1866), scan IMSLP",
@@ -46,7 +47,7 @@
     },
     "credit": {
       "title": "Johann Sebastian Bach (1685–1750) — Prélude en ut majeur (mesures 1–8)",
-      "details": "Le Clavier bien tempéré, livre I, BWV 846 · version Original",
+      "details": "Le Clavier bien tempéré, livre I, BWV 846 · 1722 · version Original",
       "source": "Bach-Gesellschaft Ausgabe, Band 14 (1866), scan IMSLP. Saisie : Opus Libre.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -60,8 +61,8 @@
     "annotations": 7
   },
   "brahms-symphonie-3-poco-allegretto-avance": {
-    "key": "972ca2f599fa290e",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-avance/972ca2f599fa290e/",
+    "key": "f23b70161271192b",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-avance/f23b70161271192b/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -69,6 +70,7 @@
       "niveau": "avance",
       "formation": "piano",
       "reference": "op. 90",
+      "date": "1883",
       "recueil": "Symphonie n° 3, III",
       "ajout": "2026-11-13",
       "source": "Arrangement d’après la réduction pour piano d’Otto Singer (Simrock) et la partition d’orchestre (Breitkopf & Härtel), domaine public",
@@ -77,7 +79,7 @@
     },
     "credit": {
       "title": "Johannes Brahms (1833–1897) — Poco allegretto",
-      "details": "Symphonie n° 3, III, op. 90 · version Avancé",
+      "details": "Symphonie n° 3, III, op. 90 · 1883 · version Avancé",
       "source": "Arrangement Opus Libre d’après la réduction pour piano d’Otto Singer (Simrock) et la partition d’orchestre (Breitkopf & Härtel), domaine public.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -91,8 +93,8 @@
     "annotations": 0
   },
   "brahms-symphonie-3-poco-allegretto-debutant": {
-    "key": "57808024e890982c",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-debutant/57808024e890982c/",
+    "key": "f6267cd692c3b298",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-debutant/f6267cd692c3b298/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -100,6 +102,7 @@
       "niveau": "debutant",
       "formation": "piano",
       "reference": "op. 90",
+      "date": "1883",
       "recueil": "Symphonie n° 3, III",
       "ajout": "2026-11-13",
       "source": "Arrangement d’après la réduction pour piano d’Otto Singer (Simrock) et la partition d’orchestre (Breitkopf & Härtel), domaine public",
@@ -108,7 +111,7 @@
     },
     "credit": {
       "title": "Johannes Brahms (1833–1897) — Poco allegretto",
-      "details": "Symphonie n° 3, III, op. 90 · version Débutant",
+      "details": "Symphonie n° 3, III, op. 90 · 1883 · version Débutant",
       "source": "Arrangement Opus Libre d’après la réduction pour piano d’Otto Singer (Simrock) et la partition d’orchestre (Breitkopf & Härtel), domaine public.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -122,8 +125,8 @@
     "annotations": 0
   },
   "brahms-symphonie-3-poco-allegretto-intermediaire": {
-    "key": "e1fc12e7b4d92ddf",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-intermediaire/e1fc12e7b4d92ddf/",
+    "key": "de9bcad75a4a81e4",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-intermediaire/de9bcad75a4a81e4/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -131,6 +134,7 @@
       "niveau": "intermediaire",
       "formation": "piano",
       "reference": "op. 90",
+      "date": "1883",
       "recueil": "Symphonie n° 3, III",
       "ajout": "2026-11-13",
       "source": "Arrangement d’après la réduction pour piano d’Otto Singer (Simrock) et la partition d’orchestre (Breitkopf & Härtel), domaine public",
@@ -139,7 +143,7 @@
     },
     "credit": {
       "title": "Johannes Brahms (1833–1897) — Poco allegretto",
-      "details": "Symphonie n° 3, III, op. 90 · version Intermédiaire",
+      "details": "Symphonie n° 3, III, op. 90 · 1883 · version Intermédiaire",
       "source": "Arrangement Opus Libre d’après la réduction pour piano d’Otto Singer (Simrock) et la partition d’orchestre (Breitkopf & Härtel), domaine public.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -153,8 +157,8 @@
     "annotations": 0
   },
   "brahms-symphonie-3-poco-allegretto-original": {
-    "key": "76cd58f39b462301",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-original/76cd58f39b462301/",
+    "key": "7e97a50192da673d",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-original/7e97a50192da673d/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
@@ -163,6 +167,7 @@
       "version": "Réduction (Singer)",
       "formation": "piano",
       "reference": "op. 90",
+      "date": "1883",
       "recueil": "Symphonie n° 3, III",
       "ajout": "2026-11-13",
       "source": "Réduction pour piano d’Otto Singer, Simrock (domaine public, IMSLP)",
@@ -171,7 +176,7 @@
     },
     "credit": {
       "title": "Johannes Brahms (1833–1897) — Poco allegretto",
-      "details": "Symphonie n° 3, III, op. 90 · Réduction (Singer)",
+      "details": "Symphonie n° 3, III, op. 90 · 1883 · Réduction (Singer)",
       "source": "Réduction pour piano d’Otto Singer, Simrock (domaine public, IMSLP). Saisie : Opus Libre.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -185,10 +190,11 @@
     "annotations": 0
   },
   "schumann-phantasietanz-avance": {
-    "key": "a0442a8475e58ebe",
-    "base": "/p/schumann-phantasietanz-avance/a0442a8475e58ebe/",
+    "key": "a1f1a26f979bf510",
+    "base": "/p/schumann-phantasietanz-avance/a1f1a26f979bf510/",
     "meta": {
       "titre": "Fantaisie danse",
+      "titre_original": "Phantasietanz",
       "oeuvre": "schumann-phantasietanz",
       "artiste": "schumann",
       "niveau": "avance",
@@ -202,7 +208,7 @@
     },
     "credit": {
       "title": "Robert Schumann (1810–1856) — Fantaisie danse",
-      "details": "Albumblätter, op. 124 n° 5 · version Avancé",
+      "details": "(Phantasietanz) · Albumblätter, op. 124 n° 5 · version Avancé",
       "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public. Saisie : Opus Libre.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -216,10 +222,11 @@
     "annotations": 0
   },
   "schumann-phantasietanz-debutant": {
-    "key": "e01e9920296db42f",
-    "base": "/p/schumann-phantasietanz-debutant/e01e9920296db42f/",
+    "key": "b69a642fff5ba5ce",
+    "base": "/p/schumann-phantasietanz-debutant/b69a642fff5ba5ce/",
     "meta": {
       "titre": "Fantaisie danse",
+      "titre_original": "Phantasietanz",
       "oeuvre": "schumann-phantasietanz",
       "artiste": "schumann",
       "niveau": "debutant",
@@ -233,7 +240,7 @@
     },
     "credit": {
       "title": "Robert Schumann (1810–1856) — Fantaisie danse",
-      "details": "Albumblätter, op. 124 n° 5 · version Débutant",
+      "details": "(Phantasietanz) · Albumblätter, op. 124 n° 5 · version Débutant",
       "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public. Saisie : Opus Libre.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -247,10 +254,11 @@
     "annotations": 0
   },
   "schumann-phantasietanz-intermediaire": {
-    "key": "fa1f780e28ad80f6",
-    "base": "/p/schumann-phantasietanz-intermediaire/fa1f780e28ad80f6/",
+    "key": "5b5d565629eb21e6",
+    "base": "/p/schumann-phantasietanz-intermediaire/5b5d565629eb21e6/",
     "meta": {
       "titre": "Fantaisie danse",
+      "titre_original": "Phantasietanz",
       "oeuvre": "schumann-phantasietanz",
       "artiste": "schumann",
       "niveau": "intermediaire",
@@ -264,7 +272,7 @@
     },
     "credit": {
       "title": "Robert Schumann (1810–1856) — Fantaisie danse",
-      "details": "Albumblätter, op. 124 n° 5 · version Intermédiaire",
+      "details": "(Phantasietanz) · Albumblätter, op. 124 n° 5 · version Intermédiaire",
       "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public. Saisie : Opus Libre.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
@@ -278,10 +286,11 @@
     "annotations": 0
   },
   "schumann-phantasietanz-original": {
-    "key": "7bdb84b52e6077d3",
-    "base": "/p/schumann-phantasietanz-original/7bdb84b52e6077d3/",
+    "key": "fc5b438ff9aed8cb",
+    "base": "/p/schumann-phantasietanz-original/fc5b438ff9aed8cb/",
     "meta": {
       "titre": "Fantaisie danse",
+      "titre_original": "Phantasietanz",
       "oeuvre": "schumann-phantasietanz",
       "artiste": "schumann",
       "niveau": "original",
@@ -295,7 +304,7 @@
     },
     "credit": {
       "title": "Robert Schumann (1810–1856) — Fantaisie danse",
-      "details": "Albumblätter, op. 124 n° 5 · version Original",
+      "details": "(Phantasietanz) · Albumblätter, op. 124 n° 5 · version Original",
       "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public. Saisie : Opus Libre.",
       "licence": "CC0 1.0",
       "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",

@@ -6,6 +6,7 @@ niveau: original
 version: "Réduction (Singer)"
 formation: piano
 reference: op. 90
+date: "1883"
 recueil: "Symphonie n° 3, III"
 ajout: 2026-11-13
 source: "Réduction pour piano d’Otto Singer, Simrock (domaine public, IMSLP)"

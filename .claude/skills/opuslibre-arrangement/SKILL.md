@@ -112,6 +112,7 @@ Pour chaque niveau, un dossier `contenus/partitions/<oeuvre>-<niveau>/` :
   fait** (« doigtés retirés », « nuances choisies par… », « corrigé », « d'après X sans… »). Ces explications vont dans le
   compte rendu à l'utilisateur. Le cartouche visible n'affiche que le titre de l'œuvre et son compositeur (+ recueil, version,
   signature) ; `source` ne reste que dans les métadonnées.
+- `titre_original` (titre dans la langue du compositeur, affiché entre parenthèses) et `date` (date de l'œuvre, seulement si elle est sûre) dans `meta.md`.
 - **Titre en français** dans `meta.md` et dans le MusicXML (`T:` de l'ABC) ; indications d'exécution en italien (« m.d. »/« m.s. », jamais R.H./L.H.), nuances entre les portées.
 - Relire les nuances en double (deux `<dynamics>` au même endroit, fréquent dans les exports MuseScore) avant de publier.
 - `annotations.json` facultatif (calques affichables à l'écran, voir le doc d'architecture).

@@ -32,6 +32,7 @@
 
 - `titre` du `meta.md` et titre dans le MusicXML : **en français** (« Fantaisie danse », pas « Phantasietanz »). Les indications
   de tempo/caractère restent en italien (Molto vivo, Poco allegretto). Le slug peut garder le nom d'origine.
+- Dans les détails (cartouche) : **titre dans la langue du compositeur entre parenthèses** (`titre_original`) et **date de l'œuvre** (`date`) quand elle est sûre ; sinon ne rien mettre.
 - Indications d'exécution en **italien** comme les nuances : « m.d. » / « m.s. » (mano destra / sinistra), jamais R.H./L.H.
 
 ## Gravure LilyPond (27/11/2026)

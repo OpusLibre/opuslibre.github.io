@@ -36,7 +36,9 @@ export function credit(meta, composer, slug) {
   const title = `${composer.dates ? `${composer.name} (${composer.dates})` : composer.name} — ${meta.titre}`;
   // A named version (« Réduction (Singer) ») stands on its own; a level reads « version Avancé ».
   const versionText = meta.version ? meta.version : `version ${version}`;
-  const details = [work, versionText].filter(Boolean).join(" · ");
+  // Title in the composer's language in brackets, and the date of the work when known (user, 02/12/2026).
+  const original = meta.titre_original ? `(${meta.titre_original})` : "";
+  const details = [original, work, meta.date, versionText].filter(Boolean).join(" · ");
   // « Arrangement d'après … » becomes « Arrangement Opus Libre d'après … » ; any other source
   // (reduction, edition) is followed by who entered it.
   const transcriber = meta.transcripteur || "Opus Libre";

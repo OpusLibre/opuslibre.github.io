@@ -1,5 +1,6 @@
 ---
 titre: "Fantaisie danse"
+titre_original: "Phantasietanz"
 oeuvre: schumann-phantasietanz
 artiste: schumann
 niveau: avance
