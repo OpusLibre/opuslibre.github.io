@@ -12,6 +12,17 @@
   - Site (`scripts/credit.mjs` `signature()`, utilisé par `scripts/build-scores.mjs`) : PDF (cartouche de la page 1 et pied des
     pages suivantes), MusicXML téléchargé (`<rights>`), MIDI (copyright). La licence suit celle du `meta.md` (CC0 1.0, CC BY 4.0).
 
+## Fiches : décrire la partition, jamais le travail fait (utilisateur, 02/12/2026)
+
+> « tu n'as pas à commenter ce que tu as fait » (à propos de la source « …doigtés, commentaires et nuances de l'éditeur retirés »
+> imprimée dans le cartouche du PDF)
+
+- `source` et la description du `meta.md` sont imprimées sur le site et dans le PDF : elles disent **ce qu'est** la partition
+  (œuvre, recueil, date, domaine public ; contenu de la version), jamais ce qu'on a retiré, corrigé ou choisi.
+- Interdit dans les fiches : « retiré », « corrigé », « choisi par Opus Libre », « d'après l'édition X sans ses doigtés »…
+  Ces explications vont dans le compte rendu à l'utilisateur, pas sur la partition.
+- Exemple : `source: "Albumblätter op. 124 (1854), texte de Schumann, domaine public"`.
+
 ## Gravure LilyPond (27/11/2026)
 
 - Voir `tools/gravure/README.md`. Pièges vus sur le Poco allegretto (Brahms 3, réd. Singer) :

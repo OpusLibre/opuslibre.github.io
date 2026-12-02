@@ -107,6 +107,10 @@ Pour chaque niveau, un dossier `contenus/partitions/<oeuvre>-<niveau>/` :
   ---
   Adaptation pour piano du thème (mes. 1–52), en 3/4 (original en 3/8, valeurs doublées).
   ```
+- **Fiche neutre** (règle de l'utilisateur, 02/12/2026) : `source` et la description sont imprimées sur le site et dans le
+  PDF ; elles décrivent la partition (œuvre, édition d'origine, domaine public ; contenu de la version), **jamais le travail
+  fait** (« doigtés retirés », « nuances choisies par… », « corrigé », « d'après X sans… »). Ces explications vont dans le
+  compte rendu à l'utilisateur.
 - `annotations.json` facultatif (calques affichables à l'écran, voir le doc d'architecture).
 
 Puis : `npm run build` (échoue si un champ manque ou si l'artiste est inconnu), `npx playwright test`, commit en anglais, push avec le jeton `github-opuslibre` (la CI publie sur GitHub Pages). Envoyer à l'utilisateur les aperçus PNG et le rapport de `check.py`, en séparant ce qui est vérifié de ce qui reste un doute.
