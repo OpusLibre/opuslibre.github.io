@@ -26,6 +26,14 @@
   de la partition) n'affiche plus la ligne `source` : seulement compositeur, titre, recueil/opus/version et la signature.
   `source` reste dans les métadonnées (MusicXML `<source>`, PDF Subject), invisible.
 
+## Titres en français (utilisateur, 02/12/2026)
+
+> « pour le titre, il faut mettre le titre en français » ; « R.H. » → notation italienne (« pour rester dans l'esprit piano, forte… »)
+
+- `titre` du `meta.md` et titre dans le MusicXML : **en français** (« Fantaisie danse », pas « Phantasietanz »). Les indications
+  de tempo/caractère restent en italien (Molto vivo, Poco allegretto). Le slug peut garder le nom d'origine.
+- Indications d'exécution en **italien** comme les nuances : « m.d. » / « m.s. » (mano destra / sinistra), jamais R.H./L.H.
+
 ## Gravure LilyPond (27/11/2026)
 
 - Voir `tools/gravure/README.md`. Pièges vus sur le Poco allegretto (Brahms 3, réd. Singer) :

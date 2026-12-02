@@ -2,9 +2,9 @@
 <!DOCTYPE score-partwise  PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0">
   <work>
-    <work-title>Phantasietanz</work-title>
+    <work-title>Fantaisie danse</work-title>
   </work>
-  <movement-title>Phantasietanz</movement-title>
+  <movement-title>Fantaisie danse</movement-title>
   <identification>
     <creator type="composer">Robert Schumann</creator>
     <encoding>
@@ -22,21 +22,21 @@
     </scaling>
   </defaults>
   <part-list>
-    <score-part id="P6d2f623baca9263a68665a55697a47c1">
+    <score-part id="P553151f4a9a571123c7a7d758d5bbf08">
       <part-name />
       <part-abbreviation>Pno</part-abbreviation>
-      <score-instrument id="I5f4cb2f6fe52a55496f4152fc77c8db7">
+      <score-instrument id="Icb373b6e5fbb7a89da1e416c5dd13b01">
         <instrument-name>Piano</instrument-name>
         <instrument-abbreviation>Pno</instrument-abbreviation>
       </score-instrument>
-      <midi-instrument id="I5f4cb2f6fe52a55496f4152fc77c8db7">
+      <midi-instrument id="Icb373b6e5fbb7a89da1e416c5dd13b01">
         <midi-channel>1</midi-channel>
         <midi-program>1</midi-program>
       </midi-instrument>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P6d2f623baca9263a68665a55697a47c1">
+  <part id="P553151f4a9a571123c7a7d758d5bbf08">
     <!--========================= Measure 0 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
