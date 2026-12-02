@@ -2023,15 +2023,6 @@
       <backup>
         <duration>48</duration>
         </backup>
-      <direction placement="below">
-        <direction-type>
-          <dynamics default-x="-0.7" default-y="-42.39" relative-y="-20">
-            <sf/>
-            </dynamics>
-          </direction-type>
-        <staff>2</staff>
-        <sound dynamics="106.67"/>
-        </direction>
       <note default-x="80.27" default-y="-117.02">
         <pitch>
           <step>G</step>
@@ -6857,15 +6848,6 @@
       <backup>
         <duration>48</duration>
         </backup>
-      <direction placement="below">
-        <direction-type>
-          <dynamics default-x="-0.7" default-y="-42.39" relative-y="-20">
-            <sf/>
-            </dynamics>
-          </direction-type>
-        <staff>2</staff>
-        <sound dynamics="106.67"/>
-        </direction>
       <note default-x="80.27" default-y="-132.16">
         <pitch>
           <step>G</step>
