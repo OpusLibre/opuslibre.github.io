@@ -97,6 +97,10 @@ def scan_events(body: str) -> tuple[str, list[list[str]]]:
             clean.append(body[i : j + 1])
             i = j + 1
             continue
+        if c == "[" and i + 1 < len(body) and body[i + 1].isdigit():  # volta ending [1 / [2
+            clean.append(body[i : i + 2])
+            i += 2
+            continue
         if c == "[":  # chord = one event
             j = body.index("]", i)
             m = re.match(r"[0-9]*/*[0-9]*", body[j + 1 :])

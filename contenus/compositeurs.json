@@ -12,5 +12,10 @@
     "name": "Johannes Brahms",
     "short": "J. Brahms",
     "dates": "1833–1897"
+  },
+  "schumann": {
+    "dates": "1810–1856",
+    "name": "Robert Schumann",
+    "short": "R. Schumann"
   }
 }
