@@ -112,7 +112,6 @@ function renderPdf(toolkit, c, logo) {
     if (page === 1) {
       doc.font("Times-Bold").fontSize(7.6).fillColor("#111111").text(c.title, x, top + 6, { width, continued: true, lineGap: 1.2 })
         .font("Times-Roman").fillColor(grey).text(` · ${c.details}`);
-      doc.text(c.source, { width, lineGap: 1.2 });
       doc.font("Times-Bold").fillColor("#111111").text(c.signature, { width, continued: true, lineGap: 1.2 })
         .font("Times-Roman").fillColor(grey).text(` · ${c.licenceText.replace(/^Partition libre\s*:\s*/, "")} ${c.url}`);
     } else {

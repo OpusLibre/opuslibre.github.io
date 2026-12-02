@@ -110,7 +110,9 @@ Pour chaque niveau, un dossier `contenus/partitions/<oeuvre>-<niveau>/` :
 - **Fiche neutre** (règle de l'utilisateur, 02/12/2026) : `source` et la description sont imprimées sur le site et dans le
   PDF ; elles décrivent la partition (œuvre, édition d'origine, domaine public ; contenu de la version), **jamais le travail
   fait** (« doigtés retirés », « nuances choisies par… », « corrigé », « d'après X sans… »). Ces explications vont dans le
-  compte rendu à l'utilisateur.
+  compte rendu à l'utilisateur. Le cartouche visible n'affiche que le titre de l'œuvre et son compositeur (+ recueil, version,
+  signature) ; `source` ne reste que dans les métadonnées.
+- Relire les nuances en double (deux `<dynamics>` au même endroit, fréquent dans les exports MuseScore) avant de publier.
 - `annotations.json` facultatif (calques affichables à l'écran, voir le doc d'architecture).
 
 Puis : `npm run build` (échoue si un champ manque ou si l'artiste est inconnu), `npx playwright test`, commit en anglais, push avec le jeton `github-opuslibre` (la CI publie sur GitHub Pages). Envoyer à l'utilisateur les aperçus PNG et le rapport de `check.py`, en séparant ce qui est vérifié de ce qui reste un doute.

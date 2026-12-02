@@ -22,6 +22,9 @@
 - Interdit dans les fiches : « retiré », « corrigé », « choisi par Opus Libre », « d'après l'édition X sans ses doigtés »…
   Ces explications vont dans le compte rendu à l'utilisateur, pas sur la partition.
 - Exemple : `source: "Albumblätter op. 124 (1854), texte de Schumann, domaine public"`.
+- Puis (même jour) : « on doit juste écrire le titre de l'œuvre ainsi que son compositeur » → le cartouche (PDF page 1 et page
+  de la partition) n'affiche plus la ligne `source` : seulement compositeur, titre, recueil/opus/version et la signature.
+  `source` reste dans les métadonnées (MusicXML `<source>`, PDF Subject), invisible.
 
 ## Gravure LilyPond (27/11/2026)
 

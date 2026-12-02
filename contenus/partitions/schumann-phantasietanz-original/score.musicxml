@@ -4989,15 +4989,6 @@
         <staff>2</staff>
         <sound dynamics="87.78"/>
         </direction>
-      <direction placement="below">
-        <direction-type>
-          <dynamics default-x="-4.18" default-y="-40" relative-x="7.01" relative-y="63.38">
-            <f/>
-            </dynamics>
-          </direction-type>
-        <staff>2</staff>
-        <sound dynamics="106.67"/>
-        </direction>
       <note default-x="100.29" default-y="-119.64">
         <rest/>
         <duration>12</duration>
