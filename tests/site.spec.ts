@@ -22,9 +22,9 @@ test("l'accueil montre la recherche, les niveaux et les derniers ajouts", async 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".featured svg").first()).toBeVisible();
   await expect(page.locator(".score-table tr")).toHaveCount(Math.min(8, ROWS));
-  await page.getByLabel("Rechercher une partition").fill("bach");
+  await page.getByLabel("Rechercher une partition").fill("flanelle");
   await page.getByLabel("Rechercher une partition").press("Enter");
-  await expect(page).toHaveURL(/\/fr\/partitions\/\?q=bach/);
+  await expect(page).toHaveURL(/\/fr\/partitions\/\?q=flanelle/);
   await expect(page.locator(".score-table tr:visible")).toHaveCount(1);
   expect(errors).toEqual([]);
 });
@@ -34,24 +34,24 @@ test("le catalogue filtre pendant la frappe et par niveau, instrument, composite
   const rows = page.locator(".score-table tr:visible");
   await expect(rows).toHaveCount(ROWS);
   const search = page.getByLabel("Rechercher une partition");
-  await search.fill("prelude"); // without the accent
+  await search.fill("cornemuse");
   await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText("Prélude");
+  await expect(rows.first()).toContainText("cornemuse");
   await search.fill("introuvable xyz");
   await expect(page.getByText("Aucune partition ne correspond")).toBeVisible();
   await page.getByRole("button", { name: "effacez les filtres" }).click();
   await expect(rows).toHaveCount(ROWS);
-  await page.locator("label", { hasText: "Voix" }).click();
-  await expect(rows).toHaveCount(1);
-  await expect(page).toHaveURL(/instrument=voix/);
+  await page.locator("label", { hasText: "Tin whistle" }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(page).toHaveURL(/instrument=tin-whistle/);
   // Filters come back from the URL (shared links, links from the level pages).
-  await page.goto("/fr/partitions/?niveau=original&q=prelude");
+  await page.goto("/fr/partitions/?niveau=original&q=fantaisie");
   await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText("Prélude");
+  await expect(rows.first()).toContainText("Fantaisie");
   expect(errors).toEqual([]);
 });
 
-for (const path of ["/fr/compositeurs/", "/fr/compositeurs/bach/", "/fr/niveaux/", "/fr/instruments/"]) {
+for (const path of ["/fr/compositeurs/", "/fr/compositeurs/schumann/", "/fr/niveaux/", "/fr/instruments/"]) {
   test(`la page ${path} s'affiche sans débordement`, async ({ page }) => {
     const errors = await check(page, path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
