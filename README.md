@@ -24,7 +24,6 @@ contenus/partitions/<slug>/
 scripts/
   build-scores.mjs   # MusicXML → MEI, MIDI, ancres, annotations résolues (échoue si une ancre est introuvable)
   pages.mjs          # copie les fichiers générés dans dist/p/ et écrit la page racine (redirection /fr/)
-  sample-scores.mjs  # génère les deux partitions de test
 src/                 # site Astro (statique)
 tools/arrangement/   # outils d'arrangement (ABC → MusicXML, contrôles de niveau et d'harmonie, aperçus)
 ```
