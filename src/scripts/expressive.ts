@@ -24,16 +24,25 @@ export interface SampleSet {
   layers: number[];
   /** Upper MIDI velocity of each layer but the last. */
   limits: number[];
+  /** Sampled notes, when they differ from the piano set (one every minor third, A0–C8). */
+  notes?: string[];
 }
 export const HQ: SampleSet = { base: "/audio/salamander-hq/", ext: "webm", layers: [4, 8, 12, 15], limits: [42, 62, 88] };
 export const LIGHT: SampleSet = { base: "/audio/salamander/", ext: "wav", layers: [5, 10, 15], limits: [52, 82] };
-const SAMPLE_NOTES = ["A0", "C1", "D#1", "F#1", "A1", "C2", "D#2", "F#2", "A2", "C3", "D#3", "F#3", "A3", "C4", "D#4", "F#4", "A4", "C5", "D#5", "F#5", "A5", "C6", "D#6", "F#6", "A6", "C7", "D#7", "F#7", "A7", "C8"];
+const PIANO_NOTES = ["A0", "C1", "D#1", "F#1", "A1", "C2", "D#2", "F#2", "A2", "C3", "D#3", "F#3", "A3", "C4", "D#4", "F#4", "A4", "C5", "D#5", "F#5", "A5", "C6", "D#6", "F#6", "A6", "C7", "D#7", "F#7", "A7", "C8"];
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const midiOf = (name: string): number => {
   const m = /^([A-G]#?)(-?\d)$/.exec(name)!;
   return NAMES.indexOf(m[1]!) + 12 * (Number(m[2]) + 1);
 };
-const SAMPLE_MIDI = SAMPLE_NOTES.map(midiOf);
+/**
+ * Tin whistle: FluidR3 GM "Whistle" (Frank Wen, CC BY 3.0, via gleitz/midi-js-soundfonts),
+ * one sample every minor third from C4 to C8, one velocity layer (public/audio/whistle/).
+ */
+export const WHISTLE: SampleSet = {
+  base: "/audio/whistle/", ext: "mp3", layers: [1], limits: [],
+  notes: [4, 5, 6, 7].flatMap((o) => ["C", "D#", "F#", "A"].map((n) => `${n}${o}`)).concat("C8"),
+};
 
 export interface PerformedNote {
   name: string;
@@ -55,16 +64,27 @@ export function layerOf(velocity: number, set: SampleSet): number {
 }
 
 /** Sample note (key of the sampler) closest to a MIDI pitch. */
-export function nearestSample(midi: number): string {
+export function nearestSample(midi: number, set?: SampleSet): string {
+  const notes = set?.notes ?? PIANO_NOTES;
   let best = 0;
-  for (let i = 1; i < SAMPLE_MIDI.length; i += 1) if (Math.abs(SAMPLE_MIDI[i]! - midi) < Math.abs(SAMPLE_MIDI[best]! - midi)) best = i;
-  return SAMPLE_NOTES[best]!;
+  for (let i = 1; i < notes.length; i += 1) if (Math.abs(midiOf(notes[i]!) - midi) < Math.abs(midiOf(notes[best]!) - midi)) best = i;
+  return notes[best]!;
+}
+
+/**
+ * Melody played on a tin whistle: the notes as written, an octave up (the whistle sounds
+ * an octave above its written range), no pedal, a little breath between repeated notes.
+ */
+export function performWhistle(midi: Midi): PerformedNote[] {
+  return midi.tracks.flatMap((track, i) => track.notes.map((n) => ({
+    name: n.name, midi: n.midi + 12, time: n.time, duration: Math.max(0.05, n.duration * 0.92), velocity: 100, track: i,
+  }))).map((n) => ({ ...n, name: NAMES[n.midi % 12]! + String(Math.floor(n.midi / 12) - 1) }));
 }
 
 /** Sample urls (per layer) restricted to the samples these notes need. */
 export function samplerUrls(notes: PerformedNote[], set: SampleSet): Record<string, string>[] {
   const needed = set.layers.map(() => new Set<string>());
-  for (const n of notes) needed[layerOf(n.velocity, set)]!.add(nearestSample(n.midi));
+  for (const n of notes) needed[layerOf(n.velocity, set)]!.add(nearestSample(n.midi, set));
   return set.layers.map((v, i) => Object.fromEntries([...needed[i]!].map((s) => [s, `${set.base}${s.replace("#", "s")}v${v}.${set.ext}`])));
 }
 

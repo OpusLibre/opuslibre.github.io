@@ -8,7 +8,7 @@
 import createVerovioModule from "verovio/wasm";
 import { VerovioToolkit } from "verovio/esm";
 import { Midi } from "@tonejs/midi";
-import { HQ, LIGHT, layerOf, perform, samplerUrls, type PerformedNote, type SampleSet } from "./expressive";
+import { HQ, LIGHT, WHISTLE, layerOf, perform, performWhistle, samplerUrls, type PerformedNote, type SampleSet } from "./expressive";
 
 type Annotation = { id: string; layer: string; level: string; text: string; title?: Record<string, string>; ids: string[] };
 
@@ -95,18 +95,43 @@ export async function mountViewer(root: HTMLElement): Promise<void> {
   let startedAt = 0;
   const rate = () => Number(tempoInput.value) / 100;
   const hands = () => (root.querySelector<HTMLInputElement>('input[name="mains"]:checked')?.value ?? "both");
+  const sound = () => (root.querySelector<HTMLInputElement>('input[name="son"]:checked')?.value ?? "piano");
+  let loadedSound = "";
 
   tempoInput.addEventListener("input", () => {
     tempoValue.textContent = `${tempoInput.value} %`;
     if (playing) restart();
   });
   root.querySelectorAll('input[name="mains"]').forEach((i) => i.addEventListener("change", () => playing && restart()));
+  root.querySelectorAll('input[name="son"]').forEach((i) => i.addEventListener("change", async () => {
+    const wasPlaying = playing;
+    stop();
+    if (!wasPlaying) return;
+    await ensureSound();
+    start();
+  }));
 
   async function ensureSound(): Promise<void> {
-    if (layers.length > 0) return;
-    status.textContent = "Chargement du piano (Salamander Grand Piano, Alexander Holm, CC BY 3.0)…";
+    if (layers.length > 0 && loadedSound === sound()) return;
+    layers.forEach((l) => l.dispose());
+    layers = [];
+    loadedSound = sound();
     Tone = await import("tone");
     await Tone.start();
+    if (loadedSound === "tin-whistle") {
+      status.textContent = "Chargement du tin whistle (FluidR3 GM, Frank Wen, CC BY 3.0)…";
+      performance = performWhistle(midi);
+      sampleSet = WHISTLE;
+      const T = Tone;
+      const urls = samplerUrls(performance, WHISTLE)[0]!;
+      const out = new T.Gain(0.9).connect(new T.Limiter(-1).toDestination());
+      const reverb = new T.Reverb({ decay: 1.6, wet: 0.18 }).connect(out);
+      layers = [new T.Sampler({ urls, release: 0.12, attack: 0.01 }).connect(reverb)];
+      await T.loaded();
+      status.textContent = "";
+      return;
+    }
+    status.textContent = "Chargement du piano (Salamander Grand Piano, Alexander Holm, CC BY 3.0)…";
     performance = perform(midi, mei, tk);
     if (new URLSearchParams(location.search).has("debug")) {
       const layersCount = HQ.layers.map(() => 0);

@@ -2,10 +2,10 @@
 import Base from "../../../layouts/Base.astro";
 import ScoreTable from "../../../components/ScoreTable.astro";
 import SearchBox from "../../../components/SearchBox.astro";
-import { ENTRIES, LEVELS, INSTRUMENTS, COMPOSERS, countBy } from "../../../lib/catalogue";
+import { ENTRIES, LEVELS, INSTRUMENTS, COMPOSERS, countBy, countByInstrument } from "../../../lib/catalogue";
 
 const byLevel = countBy((e) => e.level);
-const byInstrument = countBy((e) => e.instrument);
+const byInstrument = countByInstrument();
 const byComposer = countBy((e) => e.composer.id);
 const groups = [
   { name: "niveau", legend: "Niveau", all: "Tous niveaux", options: LEVELS.map((l) => ({ value: l.id, label: l.label, n: byLevel[l.id] ?? 0 })) },
@@ -65,7 +65,7 @@ const groups = [
     const chosen = Object.fromEntries(FIELDS.map((f) => [f, filters.querySelector<HTMLInputElement>(`input[name="${f}"]:checked`)?.value ?? ""]));
     let shown = 0;
     for (const row of rows) {
-      const ok = words.every((w) => row.dataset.search!.includes(w)) && FIELDS.every((f) => !chosen[f] || row.dataset[f] === chosen[f]);
+      const ok = words.every((w) => row.dataset.search!.includes(w)) && FIELDS.every((f) => !chosen[f] || (row.dataset[f] ?? "").split(" ").includes(chosen[f]));
       row.hidden = !ok;
       if (ok) shown += 1;
     }

@@ -39,6 +39,14 @@
 
 Ne publier un niveau (débutant, intermédiaire, avancé) que s'il se distingue nettement de l'original et des autres niveaux. Pour une pièce courte ou déjà accessible, une version trop proche de l'original n'apporte rien : ne pas la créer. Exemple : Fantaisie danse de Schumann, seuls l'original et le débutant ont été gardés.
 
+## Musiques traditionnelles et instruments (utilisateur, 03/12/2026)
+
+- Compositeur = l'origine : « Traditionnel irlandais » pour tout air irlandais, quelle que soit la source. Le recueil (`recueil`, `reference` = n° de l'air) n'est que la source d'une partition ; un même air pris dans deux recueils = deux versions de la même `oeuvre`.
+- `genre` (reel, jig, set dance, air lent…) : facultatif, repris du recueil quand il le donne.
+- `formation` = ce pour quoi la partition est écrite (piano, melodie…). `instruments` = les instruments qui peuvent la jouer (tags séparés par des virgules), rangés par famille sur la page Instruments (`FAMILIES` dans src/lib/catalogue.ts).
+- Airs traditionnels : publier la version piano (deux mains) ET une version « Mélodie » (une portée, `tools/arrangement/melody_only.py`) taguée tin-whistle, flute, violon. Sons proposés à l'écoute : piano et tin whistle seulement.
+- Les airs de Joyce viennent du dépôt privé demiton/music-sheet-transcription (sous-module irish-traditional) : on reprend les MusicXML sans retoucher les notes ; les corrections se font là-bas puis sont rapatriées.
+
 ## Gravure LilyPond (27/11/2026)
 
 - Voir `tools/gravure/README.md`. Pièges vus sur le Poco allegretto (Brahms 3, réd. Singer) :

@@ -8,6 +8,9 @@ export function getStaticPaths() {
 const { entry } = Astro.props;
 const versions = versionsOf(entry);
 const piano = entry.instrument === "piano" && entry.staves === 2;
+const whistle = entry.instruments.includes("tin-whistle");
+const also = entry.instruments.filter((i) => i !== entry.instrument).map(instrumentLabel);
+const facts = [instrumentLabel(entry.instrument), entry.genre, also.length ? `se joue aussi : ${also.join(", ").toLowerCase()}` : ""].filter(Boolean).join(" · ");
 const short = (id: string) => LEVELS.find((l) => l.id === id)!;
 const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.composer.dates})` : entry.composer.name, entry.reference, entry.collection].filter(Boolean).join(" · ");
 ---
@@ -31,7 +34,7 @@ const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.compos
         ? <span aria-current="page"><span class="long">{long}</span><span class="abbr">{abbr}</span></span>
         : <a href={`/fr/partitions/${v.slug}/`}><span class="long">{long}</span><span class="abbr">{abbr}</span></a>;
     })}
-    <span class="facts">{instrumentLabel(entry.instrument)}</span>
+    <span class="facts">{facts}</span>
   </nav>
 
   <section class="viewer" aria-label="Partition et écoute" data-base={entry.base} data-staves={entry.staves}>
@@ -43,6 +46,13 @@ const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.compos
           <span class="setting-name">Tempo</span>
           <span class="tempo"><input type="range" min="50" max="150" step="5" value="100" data-tempo aria-describedby="tempo-value" /><output id="tempo-value" data-tempo-value>100 %</output></span>
         </label>
+        {whistle ? (
+          <fieldset class="setting hands">
+            <legend class="setting-name">Son</legend>
+            <label><input type="radio" name="son" value="tin-whistle" checked={entry.instrument !== "piano"} /><span>Tin whistle</span></label>
+            <label><input type="radio" name="son" value="piano" checked={entry.instrument === "piano"} /><span>Piano</span></label>
+          </fieldset>
+        ) : null}
         {piano ? (
           <fieldset class="setting hands">
             <legend class="setting-name">Mains</legend>

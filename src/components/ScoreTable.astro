@@ -11,7 +11,7 @@ const { entries, filterable = false } = Astro.props;
       <tr
         data-search={filterable ? searchText(e) : undefined}
         data-niveau={filterable ? e.level : undefined}
-        data-instrument={filterable ? e.instrument : undefined}
+        data-instrument={filterable ? e.instruments.join(" ") : undefined}
         data-compositeur={filterable ? e.composer.id : undefined}
       >
         <td class="title"><a href={`/fr/partitions/${e.slug}/`}>{e.title}</a></td>
