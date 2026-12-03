@@ -3,12 +3,13 @@
  * GitHub Pages output: everything is static, so the generated score files go next to the
  * site (dist/p/<slug>/<key>/) and the root page sends visitors to their language.
  */
-import { cp, writeFile } from "node:fs/promises";
+import { cp, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
 await cp(path.join(root, "build/files/p"), path.join(dist, "p"), { recursive: true });
+const SITE = "https://opuslibre.github.io";
 const AVAILABLE = ["fr"];
 await writeFile(
   path.join(dist, "index.html"),
@@ -25,4 +26,20 @@ await writeFile(
 `,
 );
 await writeFile(path.join(dist, ".nojekyll"), "");
+
+// Sitemap + robots.txt so search engines find every page (all pages are directories with an index.html).
+const pages = (await readdir(dist, { recursive: true }))
+  .filter((f) => f.endsWith("index.html") && f !== "index.html" && !f.startsWith("404") && !f.startsWith("p/"))
+  .map((f) => `/${path.dirname(f).split(path.sep).join("/")}/`)
+  .sort();
+await writeFile(
+  path.join(dist, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}
+</urlset>
+`,
+);
+await writeFile(path.join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log(`✓ sitemap.xml (${pages.length} pages) et robots.txt`);
 console.log("✓ dist/ prêt pour GitHub Pages (fichiers des partitions sous /p/)");
