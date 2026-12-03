@@ -1,6 +1,7 @@
 ---
 import "@fontsource/libre-baskerville/400.css";
 import "@fontsource/libre-baskerville/700.css";
+import "@fontsource/eb-garamond/latin-500-italic.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -36,7 +37,7 @@ const NAV = [
     <header class="site-header">
       <div class="bar">
         <a class="brand" href="/fr/" aria-label="Opus Libre, accueil">
-          <img class="brand-mark" src="/logo-clef.png" alt="" height="34" />
+          <img class="brand-mark" src="/logo-clef.png" alt="" />
           <span>Opus Libre</span>
         </a>
         {headerSearch ? (
@@ -61,7 +62,7 @@ const NAV = [
     </header>
     <main><slot /></main>
     <footer class="site-footer">
-      <p class="footer-brand"><img class="brand-mark" src="/logo-clef.png" alt="" height="20" /> Opus Libre</p>
+      <p class="footer-brand"><img class="brand-mark" src="/logo-clef.png" alt="" /> Opus Libre</p>
       <p>La musique du domaine public, libre pour tous.</p>
       <nav aria-label="Pied de page"><a href="/fr/a-propos/">À propos</a><a href="/fr/a-propos/#licence">Ce que « libre » veut dire</a></nav>
     </footer>
@@ -101,7 +102,9 @@ const NAV = [
 
   .site-header { border-bottom: 1px solid var(--rule-strong); }
   .bar { max-width: 90rem; margin: 0 auto; padding: 0.9rem var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: relative; }
-  .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; font: 700 1.35rem/1 var(--serif); }
+  /* Wordmark: EB Garamond italic next to the pen clef; the clef's loop at letter height, its tail below like a descender (user, 03/12/2026). */
+  .brand { display: flex; align-items: baseline; gap: 0.3em; text-decoration: none; font: italic 500 1.75rem/1 "EB Garamond", var(--serif); }
+  .brand-mark { height: 1.5em; width: auto; align-self: center; transform: translateY(0.12em); }
   .brand { margin-right: auto; }
   .header-search { display: none; }
   .header-search input { width: 15rem; border: 1px solid var(--rule); background: var(--band); font: inherit; font-size: 0.9rem; padding: 0.45rem 0.8rem; }
@@ -130,7 +133,7 @@ const NAV = [
   .site-footer p { margin: 0; }
   .site-footer nav { margin-left: auto; display: flex; gap: 1.4rem; }
   @media (max-width: 759px) { .site-footer nav { margin-left: 0; width: 100%; } }
-  .footer-brand { display: flex; align-items: center; gap: 0.45rem; font: 700 0.95rem var(--serif); color: var(--ink); }
+  .footer-brand { display: flex; align-items: baseline; gap: 0.3em; font: italic 500 1.15rem/1 "EB Garamond", var(--serif); color: var(--ink); }
   .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-content: start; }
   .site-footer nav a { text-decoration: none; color: var(--ink); }
 

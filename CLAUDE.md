@@ -60,6 +60,7 @@ Ne publier un niveau (débutant, intermédiaire, avancé) que s'il se distingue 
 - Gravure des PDF avec LilyPond (scripts/engrave.mjs + tools/engrave/opuslibre.ily), police Libre Baskerville. CI : LilyPond 2.25.35 téléchargé ; en CI un échec de gravure fait échouer le build (pas de PDF de secours silencieux).
 - Page de couverture SEULEMENT pour une version originale dont la musique tient sur plusieurs pages. Sinon « feuillet » minimaliste : bloc titre en haut de la première page, rien d'autre. Les petites pièces (airs irlandais) n'ont jamais de couverture.
 - Sur la couverture, l'artiste et son œuvre sont à l'honneur ; l'édition reste discrète, en pied de page : clef + « OPUS LIBRE · ÉDITION », la clef ALIGNÉE (centrée) sur les capitales du texte.
+- Nom du site à côté du logo : EB Garamond italique 500 (@fontsource/eb-garamond), la boucle de la clef à hauteur des lettres, la queue sous la ligne comme un jambage (choix B de l'utilisateur, 03/12/2026).
 - Logo : clef de fa au pinceau sumi, SANS les deux points (comme l'ancien logo du site). Fichiers : tools/engrave/clef.png (source), public/logo-clef.png, favicon.svg, apple-touch-icon.png.
 - Proposer des pistes vraiment différentes quand on demande un logo ou un visuel, et envoyer les aperçus en bonne définition (≥ 200 dpi), jamais pixelisés.
 - Couplets imprimés à part (longs textes) : sortis de la musique et composés en colonnes après elle.
