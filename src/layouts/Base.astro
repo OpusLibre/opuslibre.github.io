@@ -107,7 +107,7 @@ const NAV = [
   /* Wordmark: EB Garamond italic next to the pen clef; the clef's loop at letter height, its tail below like a descender (user, 03/12/2026). */
   .brand { display: flex; align-items: baseline; gap: 0.3em; text-decoration: none; font: italic 500 1.75rem/1 "EB Garamond", var(--serif); }
   /* The clef sits on the baseline of the name: loop at the height of the capitals, tail below like the « p » (user, 03/12/2026). */
-  .brand-mark { height: 1.22em; width: auto; align-self: baseline; transform: translateY(0.32em); }
+  .brand-mark { height: 1.22em; width: auto; align-self: baseline; transform: translateY(0.48em); }
   .brand { margin-right: auto; }
   .header-search { display: none; }
   .header-search input { width: 15rem; border: 1px solid var(--rule); background: var(--band); font: inherit; font-size: 0.9rem; padding: 0.45rem 0.8rem; }
@@ -162,7 +162,7 @@ const NAV = [
      rows; buttons stay crisp (solid ink), no stroke under them. Labels in spaced small capitals, like
      « OPUS LIBRE · ÉDITION » on the printed scores. */
   .site-header { border-bottom: 0 !important; background: var(--brush) no-repeat center bottom / 100% 7px; }
-  .site-header .bar { padding-bottom: 1.25rem; } /* room for the clef's tail above the brush line */
+  .site-header .bar { padding-bottom: 1.5rem; } /* room for the clef's tail above the brush line */
   main h1::after, main h2:not(.eyebrow):not(.visually-hidden)::after { content: ""; display: block; height: 0.42em; width: min(14em, 70%); margin-top: 0.25em; background: var(--brush) no-repeat left center / contain; }
   main h2:not(.eyebrow)::after { height: 0.5em; width: 9em; }
   .eyebrow, .setting-name, legend, .count { font-family: var(--serif) !important; font-weight: 400 !important; letter-spacing: 0.3em !important; text-transform: uppercase; font-size: 0.66rem !important; }
