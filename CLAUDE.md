@@ -48,6 +48,13 @@ Ne publier un niveau (débutant, intermédiaire, avancé) que s'il se distingue 
 - Listes et compteurs : UNE ligne par morceau et par niveau (`ENTRIES`) ; les formations du même niveau (piano, mélodie) sont regroupées (« Piano · Mélodie ») et se choisissent en onglets sur la page. `SCORES` = toutes les pages.
 - Les airs de Joyce viennent du dépôt privé demiton/music-sheet-transcription (sous-module irish-traditional) : on reprend les MusicXML sans retoucher les notes ; les corrections se font là-bas puis sont rapatriées.
 
+## Mise en page des fiches (utilisateur, 03/12/2026)
+
+- En haut à droite de la partition : les téléchargements (PDF en bouton plein, MusicXML, MIDI). Pas de pastille de licence.
+- Pas de colonne latérale, sauf s'il y a des annotations.
+- Origine et licence : une seule ligne discrète sous la partition, avec un lien « Partition libre » vers /fr/a-propos/#licence.
+- Pied de page sur une ligne (marque, phrase, À propos, Ce que « libre » veut dire) : ne pas y répéter le menu.
+
 ## Gravure LilyPond (27/11/2026)
 
 - Voir `tools/gravure/README.md`. Pièges vus sur le Poco allegretto (Brahms 3, réd. Singer) :

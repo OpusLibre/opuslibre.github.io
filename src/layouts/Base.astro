@@ -61,13 +61,9 @@ const NAV = [
     </header>
     <main><slot /></main>
     <footer class="site-footer">
-      <div>
-        <p class="footer-brand"><img src="/favicon.svg" alt="" width="22" height="22" /> Opus Libre</p>
-        <p>Toutes les partitions sont libres : vous pouvez les imprimer, les copier et les jouer en public. La source et la licence sont indiquées sur chaque page.</p>
-      </div>
-      <nav aria-label="Pied de page">
-        {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
-      </nav>
+      <p class="footer-brand"><img src="/favicon.svg" alt="" width="20" height="20" /> Opus Libre</p>
+      <p>La musique du domaine public, libre pour tous.</p>
+      <nav aria-label="Pied de page"><a href="/fr/a-propos/">À propos</a><a href="/fr/a-propos/#licence">Ce que « libre » veut dire</a></nav>
     </footer>
   </body>
 </html>
@@ -130,9 +126,11 @@ const NAV = [
     .lang { padding: 0; }
   }
 
-  .site-footer { border-top: 1px solid var(--rule-strong); max-width: 90rem; margin: 0 auto; padding: 2rem var(--gutter) 3rem; display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; justify-content: space-between; color: var(--muted); font-size: 0.85rem; }
-  .site-footer > div { max-width: 36rem; }
-  .footer-brand { display: flex; align-items: center; gap: 0.5rem; font: 700 1rem var(--serif); color: var(--ink); margin: 0 0 0.5rem; }
+  .site-footer { border-top: 1px solid var(--rule); max-width: 90rem; margin: 3rem auto 0; padding: 1.2rem var(--gutter) 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.6rem; color: var(--muted); font-size: 0.82rem; }
+  .site-footer p { margin: 0; }
+  .site-footer nav { margin-left: auto; display: flex; gap: 1.4rem; }
+  @media (max-width: 759px) { .site-footer nav { margin-left: 0; width: 100%; } }
+  .footer-brand { display: flex; align-items: center; gap: 0.45rem; font: 700 0.95rem var(--serif); color: var(--ink); }
   .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-content: start; }
   .site-footer nav a { text-decoration: none; color: var(--ink); }
 

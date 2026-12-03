@@ -1,0 +1,37 @@
+---
+import Base from "../../../layouts/Base.astro";
+---
+<Base title="À propos" description="Opus Libre partage des partitions du domaine public, libres pour tous : les lire, les écouter, les imprimer, les jouer, les partager.">
+  <article class="prose">
+    <h1>À propos</h1>
+    <p class="lead">Opus Libre partage des partitions du domaine public avec le plus grand nombre, pour que la musique soit accessible à tous.</p>
+
+    <h2>Pourquoi</h2>
+    <p>Quand une œuvre entre dans le domaine public, elle n’appartient plus à personne : elle appartient à tout le monde. Elle rejoint le savoir universel, au même titre qu’un théorème ou une recette transmise de génération en génération.</p>
+    <p>Pourtant, beaucoup de ces œuvres restent difficiles à trouver, à lire ou à jouer : éditions anciennes mal numérisées, partitions trop difficiles, airs traditionnels connus des seuls initiés. Opus Libre les remet en circulation, proprement gravées, à lire à l’écran, à écouter et à imprimer.</p>
+    <p>C’est aussi une façon de faire découvrir des compositeurs de talent, célèbres ou oubliés, et des musiques transmises de bouche à oreille, comme les airs traditionnels irlandais recueillis au XIX<sup>e</sup> siècle.</p>
+
+    <h2>Pour qui</h2>
+    <p>Pour tous ceux qui jouent : débutants, élèves, professeurs, musiciens amateurs ou confirmés. Chaque œuvre est proposée dans son texte original et, quand c’est utile, en versions adaptées à différents niveaux ou instruments.</p>
+
+    <h2 id="licence">Ce que « libre » veut dire</h2>
+    <p>Toutes les partitions du site sont placées sous <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr" rel="license">CC0</a>, ou sous une licence libre équivalente indiquée en bas de la page. Concrètement, vous pouvez, sans rien demander à personne :</p>
+    <ul>
+      <li>les imprimer et les photocopier, autant que vous voulez ;</li>
+      <li>les jouer en public, en concert, à l’école, dans la rue ;</li>
+      <li>les enregistrer et diffuser vos enregistrements ;</li>
+      <li>les modifier, les arranger, les transposer ;</li>
+      <li>les partager, les publier, même dans un usage commercial.</li>
+    </ul>
+    <p>Citer Opus Libre n’est pas obligatoire, mais c’est apprécié : cela aide d’autres musiciens à trouver le site.</p>
+    <p>Le texte musical vient toujours d’une source du domaine public (première édition, recueil ancien), indiquée en bas de chaque partition.</p>
+  </article>
+</Base>
+<style>
+  .prose { max-width: 40rem; padding-top: 2.5rem; }
+  h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+  .lead { font-size: 1.15rem; margin: 0.8rem 0 0; }
+  h2 { font: 400 1.5rem var(--serif); margin: 2.4rem 0 0.6rem; scroll-margin-top: 5rem; }
+  p, li { line-height: 1.65; }
+  ul { padding-left: 1.2rem; }
+</style>

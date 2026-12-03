@@ -10,7 +10,7 @@ const versions = versionsOf(entry);
 const piano = entry.instrument === "piano" && entry.staves === 2;
 const whistle = entry.instruments.includes("tin-whistle");
 const also = entry.instruments.filter((i) => i !== entry.instrument).map(instrumentLabel);
-const facts = [instrumentLabel(entry.instrument), entry.genre, also.length ? `se joue aussi : ${also.join(", ").toLowerCase()}` : ""].filter(Boolean).join(" · ");
+const facts = [versions.some((v) => v.versionLabel === instrumentLabel(entry.instrument)) ? "" : instrumentLabel(entry.instrument), entry.genre, also.length ? `se joue aussi : ${also.join(", ").toLowerCase()}` : ""].filter(Boolean).join(" · ");
 const short = (id: string) => LEVELS.find((l) => l.id === id)!;
 const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.composer.dates})` : entry.composer.name, entry.reference, entry.collection].filter(Boolean).join(" · ");
 ---
@@ -23,7 +23,11 @@ const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.compos
       <h1>{entry.title}</h1>
       <p class="subtitle">{subtitle}</p>
     </div>
-    <p class="licence">Libre · {entry.licence.replace(/-1\.0$/, "")}</p>
+    <div class="get" aria-label="Télécharger">
+      <a class="get-main" href={`${entry.base}score.pdf`} download={`${entry.slug}.pdf`} title="A4, pour imprimer et jouer"><span aria-hidden="true">↓ </span>PDF</a>
+      <a href={`${entry.base}score.musicxml`} download={`${entry.slug}.musicxml`} title="Pour modifier (MuseScore, Dorico…)">MusicXML</a>
+      <a href={`${entry.base}score.mid`} download={`${entry.slug}.mid`} title="Pour écouter ou importer">MIDI</a>
+    </div>
   </header>
 
   <nav class="versions" aria-label="Versions de cette œuvre">
@@ -65,33 +69,19 @@ const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.compos
     </div>
     <p class="status" data-status role="status">Chargement de la partition…</p>
 
-    <div class="layout">
+    <div class:list={["layout", { annotated: entry.annotations > 0 }]}>
       <div class="score" data-score aria-label="Partition"></div>
-      <aside class="side">
+      {entry.annotations > 0 ? <aside class="side">
         {entry.annotations > 0 ? (
           <section>
             <h2 class="eyebrow">Annotations</h2>
             <label class="layer"><input type="checkbox" data-layer="doigte" checked /> Doigté pour petites mains</label>
             <div class="notes" data-notes hidden></div>
           </section>
-        ) : <div data-notes hidden></div>}
-        <section>
-          <h2 class="eyebrow">Télécharger</h2>
-          <ul class="downloads">
-            <li><a href={`${entry.base}score.pdf`} download={`${entry.slug}.pdf`}>PDF</a><span>A4, pour jouer</span></li>
-            <li><a href={`${entry.base}score.musicxml`} download={`${entry.slug}.musicxml`}>MusicXML</a><span>pour modifier (MuseScore, Dorico…)</span></li>
-            <li><a href={`${entry.base}score.mid`} download={`${entry.slug}.mid`}>MIDI</a><span>pour écouter</span></li>
-          </ul>
-        </section>
-        <section>
-          <h2 class="eyebrow">Origine et licence</h2>
-          <div class="cartouche">
-            <p class="cartouche-titre"><strong>{entry.credit.title}</strong><br />{entry.credit.details}</p>
-            <p><a class="cartouche-licence" href={entry.credit.licenceUrl} rel="license">{entry.credit.licence}</a> {entry.credit.licenceText}</p>
-          </div>
-        </section>
-      </aside>
+        ) : null}
+      </aside> : <div data-notes hidden></div>}
     </div>
+    <p class="origin">{entry.credit.title} · {entry.credit.details} · <a href="/fr/a-propos/#licence" rel="license">Partition libre</a></p>
   </section>
 </Base>
 <script>
@@ -112,7 +102,13 @@ const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.compos
   .cartouche p { margin: 0 0 0.5rem; }
   .cartouche strong { color: var(--ink); }
   .cartouche-licence { display: inline-block; border: 1px solid var(--ink); padding: 0 0.3rem; font-size: 0.75rem; font-weight: 600; color: var(--ink); text-decoration: none; margin-right: 0.2rem; }
-  .licence { flex: none; border: 1px solid var(--ink); padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 600; margin: 0; }
+  .get { flex: none; display: flex; }
+  .get a { border: 1px solid var(--ink); padding: 0.55rem 0.9rem; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--ink); margin-left: -1px; }
+  .get a:hover { background: var(--band); }
+  .get .get-main { background: var(--ink); color: #fff; }
+  .get .get-main:hover { background: #333; }
+  .origin { margin: 2.5rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--muted); }
+  .origin a { color: var(--muted); }
   .versions { display: flex; flex-wrap: wrap; align-items: stretch; margin-top: 1.4rem; }
   .versions > a, .versions > span[aria-current] { border: 1px solid var(--rule); padding: 0.6rem 1.2rem; font-size: 0.92rem; text-decoration: none; color: var(--muted); margin-right: -1px; }
   .versions > span[aria-current] { border: 2px solid var(--ink); color: var(--ink); font-weight: 600; position: relative; z-index: 1; }
@@ -140,7 +136,7 @@ const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.compos
   .status { font-size: 0.8rem; color: var(--muted); min-height: 1.2em; margin: 0.6rem 0; }
 
   .layout { display: grid; gap: 2.5rem; }
-  @media (min-width: 1100px) { .layout { grid-template-columns: 1fr 18rem; gap: 4rem; } }
+  @media (min-width: 1100px) { .layout.annotated { grid-template-columns: 1fr 18rem; gap: 4rem; } }
   .score { min-width: 0; overflow-x: hidden; }
   .score :global(svg) { width: 100%; height: auto; color: var(--ink); }
   .score :global(.note.joue), .score :global(.note.joue *) { fill: #b42318; stroke: #b42318; }
@@ -163,8 +159,8 @@ const subtitle = [entry.composer.dates ? `${entry.composer.name} (${entry.compos
   @media (max-width: 759px) {
     .crumbs { display: none; }
     .title { margin-top: 1.4rem; align-items: flex-start; }
-    .licence { display: none; }
-    .subtitle::after { content: " · Libre"; }
+    .title { flex-direction: column; align-items: stretch; }
+    .get a { flex: 1; text-align: center; }
     .versions { flex-wrap: nowrap; overflow-x: auto; }
     .versions > a, .versions > span[aria-current] { padding: 0.5rem 0.75rem; font-size: 0.82rem; flex: none; }
     .versions .long { display: none; }
