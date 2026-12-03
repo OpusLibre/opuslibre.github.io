@@ -17,6 +17,7 @@ await writeFile(
 <html lang="fr"><head><meta charset="utf-8"><title>Opus Libre</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="/fr/">
+<meta name="google-site-verification" content="DekjmAQPEpGo0hiN8ieSBhzQSW5d1U_NrEloBHoCxMk">
 <script>
   const wanted = (navigator.languages || [navigator.language || ""]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => ${JSON.stringify(AVAILABLE)}.includes(l));
   location.replace("/" + (wanted || "fr") + "/");
