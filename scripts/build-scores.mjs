@@ -27,6 +27,21 @@ import { engravePdf } from "./engrave.mjs";
 const { Midi } = midiPkg;
 
 const PIPELINE_VERSION = "5";
+
+/**
+ * Known defects tolerated TEMPORARILY on scores that were already online when the strict review came in
+ * (user, 03/12/2026: « maintenant qu'il est là tu le laisses, mais il faudra le remplacer »). Each entry is
+ * a debt: remove it as soon as the score is fixed. A new score never goes here.
+ * - "pdf-de-secours": the LilyPond PDF is refused, the screen engraving is published instead;
+ * - any other string: a review finding (its beginning) accepted on the LilyPond PDF.
+ */
+const TOLERATED = {
+  // Voices drift after conversion; source to rework (reduction by Singer, very dense).
+  "brahms-symphonie-3-poco-allegretto-original": ["pdf-de-secours"],
+  // Ties from the lower to the upper voice (bars 9-10 and 11-12, left hand): to fix in the source
+  // (demiton/music-sheet-transcription), the tie stops must be in the same voice as their start.
+  "joyce-003-slan-beo-piano": ["liaison ou ligature non terminée"],
+};
 const root = path.resolve(import.meta.dirname, "..");
 const scoresDir = path.join(root, "contenus/partitions");
 const outFiles = path.join(root, "build/files");
@@ -195,10 +210,12 @@ for (const slug of slugs) {
   await writeFile(path.join(out, "score.mid"), midi);
   // Printed score: LilyPond house style (scripts/engrave.mjs); the screen engraving if LilyPond is missing.
   const versionLabel = meta.version || ({ debutant: "Débutant", intermediaire: "Intermédiaire", avance: "Avancé", original: "Original" })[meta.niveau];
-  const engraved = await engravePdf({ musicxml: source, meta, composer: composers[meta.artiste], credit: c, versionLabel, slug });
-  // null = LilyPond missing or crashed (an error in CI); { rejected } = engraved but refused by the
-  // automatic review (margins, drifting measures…): the screen engraving is published instead.
+  const engraved = await engravePdf({ musicxml: source, meta, composer: composers[meta.artiste], credit: c, versionLabel, slug, tolerated: TOLERATED[slug] ?? [] });
+  // null = LilyPond missing or crashed; { rejected } = refused by the automatic review. Both BLOCK the
+  // publication (user rule 03/12/2026: no score goes online below the quality bar,
+  // docs/bonnes-pratiques-gravure.md), except the scores listed in TOLERATED.
   if (engraved === null && process.env.CI) problems.push(`${slug} : gravure LilyPond impossible en CI (voir l'avertissement ci-dessus).`);
+  if (engraved?.rejected && !TOLERATED[slug]?.includes("pdf-de-secours")) problems.push(`${slug} : PDF refusé à la relecture (${engraved.rejected.join(" ; ")}) — partition non publiée tant qu'elle n'est pas corrigée.`);
   await writeFile(path.join(out, "score.pdf"), Buffer.isBuffer(engraved) ? engraved : await renderPdf(tk, c, logo));
   await mkdir(outPreviews, { recursive: true });
   await writeFile(path.join(outPreviews, `${slug}.svg`), renderPreview(tk));

@@ -212,6 +212,8 @@ async function editionPage(file, { credit }) {
  * expected 90 »: voices of different lengths after conversion), over-full pages and internal errors
  * mean the engraving is wrong even if a PDF came out.
  */
+const MIN_GAP = Number(process.env.OL_MIN_GAP || 1.9);
+
 function reviewLog(stderr) {
   const rules = [
     [/Bar number is \d+; expected \d+/, "mesures décalées (voix de longueurs différentes)"],
@@ -219,9 +221,16 @@ function reviewLog(stderr) {
     [/over-full|overfull/i, "page ou ligne trop pleine"],
     [/programming error/i, "erreur interne de LilyPond"],
     [/this Voice needs a \\voiceXx/, "voix superposées sans direction"],
+    [/unterminated (tie|slur|beam)/i, "liaison ou ligature non terminée"],
   ];
   const found = new Set();
   for (const line of stderr.split("\n")) for (const [re, label] of rules) if (re.test(line)) found.add(label);
+  // Density: two successive note columns closer than MIN_GAP staff spaces are too tight to read.
+  // The mean gap is used: the smallest one is often two voices a hair apart (dotted rhythm against a triplet).
+  const gaps = [...stderr.matchAll(/OL-SYSTEM columns=(\d+) min-gap=[\d.]+ mean-gap=([\d.]+)/g)].map((m) => Number(m[2]));
+  const tight = gaps.map((g, i) => [i + 1, g]).filter(([, g]) => g < MIN_GAP);
+  if (tight.length) found.add(`système(s) trop dense(s) : ${tight.map(([n, g]) => `n° ${n} (${g.toFixed(1)})`).join(", ")}`);
+  if (process.env.OL_DENSITY) console.log(`densité : ${gaps.map((g) => g.toFixed(2)).join(" ")}`);
   return [...found];
 }
 
@@ -260,7 +269,7 @@ async function reviewPages(gs, pdf, dir) {
 /**
  * @returns {Promise<Buffer|null>} the PDF, or null if LilyPond is unavailable or failed.
  */
-export async function engravePdf({ musicxml, meta, composer, credit, versionLabel, slug, log = console }) {
+export async function engravePdf({ musicxml, meta, composer, credit, versionLabel, slug, tolerated = [], log = console }) {
   const t = tools();
   const dir = await mkdtemp(path.join(tmpdir(), "opuslibre-engrave-"));
   try {
@@ -298,7 +307,9 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
       const { stderr } = await run(t.lilypond, ["-dno-point-and-click", "-o", path.join(dir, "music"), path.join(dir, "music.ly")], { cwd: dir, maxBuffer: 1 << 24 });
       const problems = reviewLog(stderr);
       problems.push(...await reviewPages(t.gs, path.join(dir, "music.pdf"), dir));
-      if (problems.length) throw Object.assign(new Error("relecture"), { review: problems });
+      const blocking = problems.filter((p) => !tolerated.some((t) => p.startsWith(t)));
+      if (blocking.length) throw Object.assign(new Error("relecture"), { review: blocking });
+      if (problems.length) log.warn?.(`⚠ ${slug} : défaut toléré (temporaire, voir TOLERATED dans build-scores.mjs) — ${problems.join(" ; ")}`);
       return readFile(path.join(dir, "music.pdf"));
     };
     const pageCount = async () => Number((await run(t.gs, ["-q", "-dNODISPLAY", "-dNOSAFER", "-c", `(${path.join(dir, "music.pdf")}) (r) file runpdfbegin pdfpagecount = quit`])).stdout.trim()) || 1;

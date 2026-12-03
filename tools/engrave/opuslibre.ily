@@ -65,8 +65,20 @@
   evenFooterMarkup = \oddFooterMarkup
 }
 
+%% Density report for the automatic review (scripts/engrave.mjs): for each system, the smallest
+%% horizontal gap and the mean gap, in staff spaces, between successive note columns (all voices).
+#(define (ol-report-density grob)
+   (let* ((elts (ly:grob-array->list (ly:grob-object grob 'all-elements)))
+          (cols (filter (lambda (g) (memq 'note-column-interface (ly:grob-interfaces g))) elts))
+          (xs (sort (delete-duplicates
+                     (map (lambda (c) (/ (round (* 100 (interval-start (ly:grob-extent c grob X)))) 100)) cols)) <))
+          (gaps (if (< (length xs) 2) '() (filter (lambda (g) (> g 0.05)) (map - (cdr xs) (reverse (cdr (reverse xs))))))))
+     (ly:message "OL-SYSTEM columns=~a min-gap=~a mean-gap=~a" (length xs) (if (null? gaps) 99 (apply min gaps))
+       (if (< (length xs) 2) 99 (/ (- (last xs) (car xs)) (- (length xs) 1))))))
+
 \layout {
   #(layout-set-staff-size 19)
+  \context { \Score \override System.after-line-breaking = #ol-report-density }
   %% Airier spacing: dense measures get more room, so fewer measures per line.
   \context { \Score \override SpacingSpanner.common-shortest-duration = #(ly:make-moment 1/16) }
   \context { \Score \override BarNumber.font-shape = #'italic \override BarNumber.font-size = #-2 }

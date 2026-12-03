@@ -125,6 +125,8 @@ Puis : `npm run build` (échoue si un champ manque ou si l'artiste est inconnu),
 
 ## 6. Relire le PDF imprimé (obligatoire, règle utilisateur du 03/12/2026)
 
+**La référence est docs/bonnes-pratiques-gravure.md** (24 règles, chacune avec son mode de vérification). Une partition qui ne passe pas TOUTE la liste n'est pas publiée : le build échoue si la relecture automatique la refuse (seules exceptions : `TOLERATED` dans scripts/build-scores.mjs, pour des partitions déjà en ligne avant la règle ; n'y ajouter aucune nouvelle partition). Avant publication : envoyer à l'utilisateur les pages (≥ 200 dpi) avec la liste cochée et attendre son accord.
+
 Le build refuse déjà automatiquement un PDF LilyPond si : mesures décalées (« Bar number is X; expected Y »), page trop pleine, erreur interne, voix superposées sans direction, musique qui sort des marges ou touche le pied de page (scripts/engrave.mjs, `reviewLog` / `reviewPages`). Un refus publie le PDF de secours (Verovio) : le signaler à l'utilisateur.
 
 Ça ne suffit pas : relire soi-même CHAQUE page de CHAQUE PDF, en pleine résolution (≥ 90 dpi, une page par image ; jamais des vignettes ni des planches réduites) :
