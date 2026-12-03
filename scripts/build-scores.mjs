@@ -23,9 +23,10 @@ import SVGtoPDF from "svg-to-pdfkit";
 import path from "node:path";
 import midiPkg from "@tonejs/midi";
 import { credit, musicxmlWithCredit, ascii } from "./credit.mjs";
+import { engravePdf } from "./engrave.mjs";
 const { Midi } = midiPkg;
 
-const PIPELINE_VERSION = "4";
+const PIPELINE_VERSION = "5";
 const root = path.resolve(import.meta.dirname, "..");
 const scoresDir = path.join(root, "contenus/partitions");
 const outFiles = path.join(root, "build/files");
@@ -192,7 +193,11 @@ for (const slug of slugs) {
 
   await writeFile(path.join(out, "score.mei"), mei);
   await writeFile(path.join(out, "score.mid"), midi);
-  await writeFile(path.join(out, "score.pdf"), await renderPdf(tk, c, logo));
+  // Printed score: LilyPond house style (scripts/engrave.mjs); the screen engraving if LilyPond is missing.
+  const versionLabel = meta.version || ({ debutant: "Débutant", intermediaire: "Intermédiaire", avance: "Avancé", original: "Original" })[meta.niveau];
+  const engraved = await engravePdf({ musicxml: source, meta, composer: composers[meta.artiste], credit: c, versionLabel, slug });
+  if (!engraved && process.env.CI) problems.push(`${slug} : gravure LilyPond impossible en CI (voir l'avertissement ci-dessus).`);
+  await writeFile(path.join(out, "score.pdf"), engraved ?? await renderPdf(tk, c, logo));
   await mkdir(outPreviews, { recursive: true });
   await writeFile(path.join(outPreviews, `${slug}.svg`), renderPreview(tk));
   await writeFile(path.join(out, "score.musicxml"), musicxmlWithCredit(source, c));

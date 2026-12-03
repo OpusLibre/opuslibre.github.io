@@ -17,6 +17,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # LilyPond engraves the printed scores (scripts/engrave.mjs); same release as on the local machines.
+      - name: LilyPond
+        run: |
+          curl -sSfL https://gitlab.com/lilypond/lilypond/-/releases/v2.25.35/downloads/lilypond-2.25.35-linux-x86_64.tar.gz | tar xz -C "$RUNNER_TEMP"
+          echo "LILYPOND=$RUNNER_TEMP/lilypond-2.25.35/bin/lilypond" >> "$GITHUB_ENV"
       # Validates every score (metadata, licence, annotation anchors), then builds the static site into dist/.
       - run: npm run build
       # Responsive and behaviour checks (390, 768, 1440 px) on the built site; a failure blocks the deployment.
