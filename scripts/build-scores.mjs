@@ -38,9 +38,6 @@ const PIPELINE_VERSION = "5";
 const TOLERATED = {
   // Voices drift after conversion; source to rework (reduction by Singer, very dense).
   "brahms-symphonie-3-poco-allegretto-original": ["pdf-de-secours"],
-  // Ties from the lower to the upper voice (bars 9-10 and 11-12, left hand): to fix in the source
-  // (demiton/music-sheet-transcription), the tie stops must be in the same voice as their start.
-  "joyce-003-slan-beo-piano": ["liaison ou ligature non terminée"],
 };
 const root = path.resolve(import.meta.dirname, "..");
 const scoresDir = path.join(root, "contenus/partitions");
