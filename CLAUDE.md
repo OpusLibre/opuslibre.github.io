@@ -44,7 +44,8 @@ Ne publier un niveau (débutant, intermédiaire, avancé) que s'il se distingue 
 - Compositeur = l'origine : « Traditionnel irlandais » pour tout air irlandais, quelle que soit la source. Le recueil (`recueil`, `reference` = n° de l'air) n'est que la source d'une partition ; un même air pris dans deux recueils = deux versions de la même `oeuvre`.
 - `genre` (reel, jig, set dance, air lent…) : facultatif, repris du recueil quand il le donne.
 - `formation` = ce pour quoi la partition est écrite (piano, melodie…). `instruments` = les instruments qui peuvent la jouer (tags séparés par des virgules), rangés par famille sur la page Instruments (`FAMILIES` dans src/lib/catalogue.ts).
-- Airs traditionnels : publier la version piano (deux mains) ET une version « Mélodie » (une portée, `tools/arrangement/melody_only.py`) taguée tin-whistle, flute, violon. Sons proposés à l'écoute : piano et tin whistle seulement.
+- Airs traditionnels : publier la version piano (deux mains) ET une version « Mélodie » (une portée, `tools/arrangement/melody_only.py`) taguée tin-whistle, flute, violon. Sons proposés à l'écoute : piano et tin whistle seulement. Son du tin whistle = flûte à bec soprano VCSL (CC0, public/audio/flute-a-bec/) : le « Whistle » General MIDI est un sifflement humain, jugé « vraiment mauvais ».
+- Listes et compteurs : UNE ligne par morceau et par niveau (`ENTRIES`) ; les formations du même niveau (piano, mélodie) sont regroupées (« Piano · Mélodie ») et se choisissent en onglets sur la page. `SCORES` = toutes les pages.
 - Les airs de Joyce viennent du dépôt privé demiton/music-sheet-transcription (sous-module irish-traditional) : on reprend les MusicXML sans retoucher les notes ; les corrections se font là-bas puis sont rapatriées.
 
 ## Gravure LilyPond (27/11/2026)

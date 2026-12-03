@@ -17,7 +17,7 @@ const { entries, filterable = false } = Astro.props;
         <td class="title"><a href={`/fr/partitions/${e.slug}/`}>{e.title}</a></td>
         <td class="composer">{e.composer.short}</td>
         <td class="ref">{e.reference ?? "—"}</td>
-        <td class="instrument">{instrumentLabel(e.instrument)}</td>
+        <td class="instrument">{e.formations.map(instrumentLabel).join(" · ")}</td>
         <td class="level">{levelLabel(e.level)}</td>
       </tr>
     ))}

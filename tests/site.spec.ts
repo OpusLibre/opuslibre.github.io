@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import scores from "../src/generated/scores.json" with { type: "json" };
 
 const SLUGS = Object.keys(scores);
+/** Catalogue rows: one per work and level (formations of the same level share a row). */
+const ROWS = new Set(Object.values(scores).map((s) => `${s.meta.oeuvre}|${s.meta.niveau}`)).size;
 
 /** Fails on any browser error and on content wider than the viewport. */
 async function check(page: Page, url: string): Promise<string[]> {
@@ -19,7 +21,7 @@ test("l'accueil montre la recherche, les niveaux et les derniers ajouts", async 
   const errors = await check(page, "/fr/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".featured svg").first()).toBeVisible();
-  await expect(page.locator(".score-table tr")).toHaveCount(Math.min(8, SLUGS.length));
+  await expect(page.locator(".score-table tr")).toHaveCount(Math.min(8, ROWS));
   await page.getByLabel("Rechercher une partition").fill("bach");
   await page.getByLabel("Rechercher une partition").press("Enter");
   await expect(page).toHaveURL(/\/fr\/partitions\/\?q=bach/);
@@ -30,7 +32,7 @@ test("l'accueil montre la recherche, les niveaux et les derniers ajouts", async 
 test("le catalogue filtre pendant la frappe et par niveau, instrument, compositeur", async ({ page }) => {
   const errors = await check(page, "/fr/partitions/");
   const rows = page.locator(".score-table tr:visible");
-  await expect(rows).toHaveCount(SLUGS.length);
+  await expect(rows).toHaveCount(ROWS);
   const search = page.getByLabel("Rechercher une partition");
   await search.fill("prelude"); // without the accent
   await expect(rows).toHaveCount(1);
@@ -38,7 +40,7 @@ test("le catalogue filtre pendant la frappe et par niveau, instrument, composite
   await search.fill("introuvable xyz");
   await expect(page.getByText("Aucune partition ne correspond")).toBeVisible();
   await page.getByRole("button", { name: "effacez les filtres" }).click();
-  await expect(rows).toHaveCount(SLUGS.length);
+  await expect(rows).toHaveCount(ROWS);
   await page.locator("label", { hasText: "Voix" }).click();
   await expect(rows).toHaveCount(1);
   await expect(page).toHaveURL(/instrument=voix/);

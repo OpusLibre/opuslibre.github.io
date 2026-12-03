@@ -43,6 +43,8 @@ export type Entry = {
   instrument: string;
   /** Instruments that can play it (meta `instruments`, comma-separated; else the formation). */
   instruments: string[];
+  /** Formations of the rows merged into this one in the lists (see ENTRIES). */
+  formations: string[];
   genre?: string;
   level: Level;
   added: string;
@@ -62,7 +64,8 @@ export type Credit = { title: string; details: string; source: string; licence: 
 
 type Generated = Record<string, { base: string; staves: number; annotations: number; meta: Record<string, string>; credit: Credit }>;
 
-export const ENTRIES: Entry[] = Object.entries(scores as Generated)
+/** Every published score (one page each). */
+export const SCORES: Entry[] = Object.entries(scores as Generated)
   .map(([slug, s]) => ({
     slug,
     title: s.meta.titre!,
@@ -73,6 +76,7 @@ export const ENTRIES: Entry[] = Object.entries(scores as Generated)
     instrument: s.meta.formation!,
     instruments: (s.meta.instruments ?? s.meta.formation!).split(",").map((i) => i.trim()).filter(Boolean),
     genre: s.meta.genre || undefined,
+    formations: [s.meta.formation!],
     level: s.meta.niveau as Level,
     added: s.meta.ajout ?? "",
     licence: s.meta.licence!,
@@ -86,13 +90,34 @@ export const ENTRIES: Entry[] = Object.entries(scores as Generated)
   }))
   .sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title, "fr"));
 
+/**
+ * The catalogue as listed and counted: one row per work and level. Versions of the same
+ * level for different formations (an air for piano and its melody alone) share one row,
+ * which links to the piano version when there is one and carries every instrument.
+ */
+export const ENTRIES: Entry[] = (() => {
+  const rows = new Map<string, Entry>();
+  for (const e of SCORES) {
+    const key = `${e.work}|${e.level}`;
+    const row = rows.get(key);
+    if (!row) { rows.set(key, { ...e }); continue; }
+    const primary = e.instrument === "piano" ? e : row;
+    rows.set(key, {
+      ...primary,
+      instruments: [...new Set([...row.instruments, ...e.instruments])],
+      formations: [...new Set([primary.instrument, ...row.formations, ...e.formations])],
+    });
+  }
+  return [...rows.values()];
+})();
+
 export const levelLabel = (id: string) => LEVELS.find((l) => l.id === id)?.label ?? id;
 export const instrumentLabel = (id: string) => INSTRUMENTS[id] ?? id;
 
 /** Other versions of the same work (same `oeuvre`), in level order. */
 export function versionsOf(entry: Entry): Entry[] {
   const rank = (l: Level) => LEVELS.findIndex((x) => x.id === l);
-  return ENTRIES.filter((e) => e.work === entry.work).sort((a, b) => rank(b.level) - rank(a.level));
+  return SCORES.filter((e) => e.work === entry.work).sort((a, b) => rank(b.level) - rank(a.level) || Number(b.instrument === "piano") - Number(a.instrument === "piano"));
 }
 
 export const countBy = <K extends string>(key: (e: Entry) => K) =>

@@ -36,12 +36,13 @@ const midiOf = (name: string): number => {
   return NAMES.indexOf(m[1]!) + 12 * (Number(m[2]) + 1);
 };
 /**
- * Tin whistle: FluidR3 GM "Whistle" (Frank Wen, CC BY 3.0, via gleitz/midi-js-soundfonts),
- * one sample every minor third from C4 to C8, one velocity layer (public/audio/whistle/).
+ * Tin whistle sound: Baroque soprano recorder of the Versilian Community Sample Library
+ * (VCSL, CC0), the closest free recording of a fipple flute: sustained notes C5–C7, retuned,
+ * trimmed to 2.5 s, mono 24 kHz WAV (public/audio/flute-a-bec/).
  */
 export const WHISTLE: SampleSet = {
-  base: "/audio/whistle/", ext: "mp3", layers: [1], limits: [],
-  notes: [4, 5, 6, 7].flatMap((o) => ["C", "D#", "F#", "A"].map((n) => `${n}${o}`)).concat("C8"),
+  base: "/audio/flute-a-bec/", ext: "wav", layers: [1], limits: [],
+  notes: ["C5", "D5", "E5", "F#5", "G#5", "A#5", "C6", "D6", "E6", "F#6", "G6", "A#6", "C7"],
 };
 
 export interface PerformedNote {

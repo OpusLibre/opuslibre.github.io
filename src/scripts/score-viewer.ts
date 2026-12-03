@@ -119,14 +119,14 @@ export async function mountViewer(root: HTMLElement): Promise<void> {
     Tone = await import("tone");
     await Tone.start();
     if (loadedSound === "tin-whistle") {
-      status.textContent = "Chargement du tin whistle (FluidR3 GM, Frank Wen, CC BY 3.0)…";
+      status.textContent = "Chargement du tin whistle (flûte à bec soprano, VCSL, CC0)…";
       performance = performWhistle(midi);
       sampleSet = WHISTLE;
       const T = Tone;
       const urls = samplerUrls(performance, WHISTLE)[0]!;
       const out = new T.Gain(0.9).connect(new T.Limiter(-1).toDestination());
       const reverb = new T.Reverb({ decay: 1.6, wet: 0.18 }).connect(out);
-      layers = [new T.Sampler({ urls, release: 0.12, attack: 0.01 }).connect(reverb)];
+      layers = [new T.Sampler({ urls, release: 0.08, attack: 0.015 }).connect(reverb)];
       await T.loaded();
       status.textContent = "";
       return;

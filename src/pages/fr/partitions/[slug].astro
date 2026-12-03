@@ -1,9 +1,9 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import { ENTRIES, LEVELS, versionsOf, instrumentLabel, levelLabel } from "../../../lib/catalogue";
+import { SCORES, LEVELS, versionsOf, instrumentLabel, levelLabel } from "../../../lib/catalogue";
 
 export function getStaticPaths() {
-  return ENTRIES.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+  return SCORES.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
 }
 const { entry } = Astro.props;
 const versions = versionsOf(entry);
