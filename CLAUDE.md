@@ -35,6 +35,10 @@
 - Dans les détails (cartouche) : **titre dans la langue du compositeur entre parenthèses** (`titre_original`) et **date de l'œuvre** (`date`) quand elle est sûre ; sinon ne rien mettre.
 - Indications d'exécution en **italien** comme les nuances : « m.d. » / « m.s. » (mano destra / sinistra), jamais R.H./L.H.
 
+## Un niveau seulement s'il apporte quelque chose (utilisateur, 03/12/2026)
+
+Ne publier un niveau (débutant, intermédiaire, avancé) que s'il se distingue nettement de l'original et des autres niveaux. Pour une pièce courte ou déjà accessible, une version trop proche de l'original n'apporte rien : ne pas la créer. Exemple : Fantaisie danse de Schumann, seuls l'original et le débutant ont été gardés.
+
 ## Gravure LilyPond (27/11/2026)
 
 - Voir `tools/gravure/README.md`. Pièges vus sur le Poco allegretto (Brahms 3, réd. Singer) :

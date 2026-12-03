@@ -50,6 +50,10 @@ Convertir :
 ```
 L'outil refuse un fichier dont les deux mains n'ont pas le même nombre de mesures.
 
+## 2 bis. Choisir les niveaux à faire
+
+Avant d'écrire, se demander pour chaque niveau s'il se distinguera nettement de l'original et des autres. Pièce courte ou déjà accessible → souvent original + débutant seulement. Ne jamais publier un niveau trop proche de ses voisins (règle utilisateur du 03/12/2026, Fantaisie danse de Schumann).
+
 ## 3. Cibles par niveau
 
 Limites contrôlées par `check.py` (✗ = à corriger) :

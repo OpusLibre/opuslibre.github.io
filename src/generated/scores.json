@@ -189,38 +189,6 @@
     "staves": 2,
     "annotations": 0
   },
-  "schumann-phantasietanz-avance": {
-    "key": "a1f1a26f979bf510",
-    "base": "/p/schumann-phantasietanz-avance/a1f1a26f979bf510/",
-    "meta": {
-      "titre": "Fantaisie danse",
-      "titre_original": "Phantasietanz",
-      "oeuvre": "schumann-phantasietanz",
-      "artiste": "schumann",
-      "niveau": "avance",
-      "formation": "piano",
-      "reference": "op. 124 n° 5",
-      "recueil": "Albumblätter",
-      "ajout": "2026-12-02",
-      "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public",
-      "licence": "CC0-1.0",
-      "transcripteur": "Opus Libre"
-    },
-    "credit": {
-      "title": "Robert Schumann (1810–1856) — Fantaisie danse",
-      "details": "(Phantasietanz) · Albumblätter, op. 124 n° 5 · version Avancé",
-      "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public. Saisie : Opus Libre.",
-      "licence": "CC0 1.0",
-      "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-      "url": "opuslibre.github.io/fr/partitions/schumann-phantasietanz-avance/",
-      "version": "Avancé",
-      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
-      "short": "R. Schumann — Fantaisie danse · version Avancé · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
-    },
-    "staves": 2,
-    "annotations": 0
-  },
   "schumann-phantasietanz-debutant": {
     "key": "b69a642fff5ba5ce",
     "base": "/p/schumann-phantasietanz-debutant/b69a642fff5ba5ce/",
@@ -249,38 +217,6 @@
       "version": "Débutant",
       "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
       "short": "R. Schumann — Fantaisie danse · version Débutant · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
-    },
-    "staves": 2,
-    "annotations": 0
-  },
-  "schumann-phantasietanz-intermediaire": {
-    "key": "5b5d565629eb21e6",
-    "base": "/p/schumann-phantasietanz-intermediaire/5b5d565629eb21e6/",
-    "meta": {
-      "titre": "Fantaisie danse",
-      "titre_original": "Phantasietanz",
-      "oeuvre": "schumann-phantasietanz",
-      "artiste": "schumann",
-      "niveau": "intermediaire",
-      "formation": "piano",
-      "reference": "op. 124 n° 5",
-      "recueil": "Albumblätter",
-      "ajout": "2026-12-02",
-      "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public",
-      "licence": "CC0-1.0",
-      "transcripteur": "Opus Libre"
-    },
-    "credit": {
-      "title": "Robert Schumann (1810–1856) — Fantaisie danse",
-      "details": "(Phantasietanz) · Albumblätter, op. 124 n° 5 · version Intermédiaire",
-      "source": "Albumblätter op. 124 (1854), texte de Schumann, domaine public. Saisie : Opus Libre.",
-      "licence": "CC0 1.0",
-      "licenceText": "Partition libre : vous pouvez la copier, la jouer, la modifier et la diffuser sans autorisation.",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-      "url": "opuslibre.github.io/fr/partitions/schumann-phantasietanz-intermediaire/",
-      "version": "Intermédiaire",
-      "signature": "Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre",
-      "short": "R. Schumann — Fantaisie danse · version Intermédiaire · Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre"
     },
     "staves": 2,
     "annotations": 0
