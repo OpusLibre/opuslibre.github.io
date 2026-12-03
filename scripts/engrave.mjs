@@ -105,7 +105,10 @@ function extractVerses(musicxml) {
  * musicxml2ly; as <forward> they become invisible spacers.
  */
 function hiddenRestsAsSpace(musicxml) {
-  return musicxml.replace(/<note\b[^>]*print-object="no"[^>]*>(?:(?!<\/note>)[\s\S])*?<rest\b[\s\S]*?<\/note>/g, (note) => {
+  return musicxml.replace(/<note\b[^>]*print-object="no"[^>]*>[\s\S]*?<\/note>/g, (note) => {
+    // Only rests, outside tuplets: a hidden note or a rest inside a tuplet carries the tuplet's
+    // start/stop, removing it would unbalance the tuplets of the voice.
+    if (!/<rest\b/.test(note) || /<time-modification>/.test(note)) return note;
     const duration = /<duration>(\d+)<\/duration>/.exec(note)?.[1];
     if (!duration) return note;
     const voice = /<voice>([^<]+)<\/voice>/.exec(note)?.[1];
@@ -126,7 +129,9 @@ function versesMarkup(blocks) {
 function texts(meta, composer, versionLabel) {
   const work = [meta.recueil, meta.reference].filter(Boolean).join(" · ");
   const formation = { piano: "piano", melodie: "mélodie seule" }[meta.formation] ?? meta.formation;
-  const version = versionLabel === "Original" ? `Texte original · ${formation}` : `${versionLabel}${meta.version ? "" : ` · ${formation}`}`;
+  // A named version that is just the formation (« Piano ») says nothing more than the score itself.
+  const named = meta.version && meta.version.toLowerCase() !== formation.toLowerCase() ? meta.version : "";
+  const version = versionLabel === "Original" ? `Texte original · ${formation}` : meta.version ? named : `${versionLabel} · ${formation}`;
   return { work, version };
 }
 

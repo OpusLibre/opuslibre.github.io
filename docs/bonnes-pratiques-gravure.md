@@ -55,6 +55,8 @@ Chaque point dit **comment on le vérifie** : [auto] = contrôlé par le build (
 - **Le PDF de secours (Verovio) contredit la règle de base** : aujourd'hui une partition refusée est quand même publiée avec l'ancien moteur. → Proposition : une partition refusée n'est plus publiée du tout (le build échoue ou la retire), jusqu'à correction. Cela concerne aujourd'hui le Brahms original.
 - **La relecture à l'œil est faite par moi seul** : un deuxième regard indépendant (l'utilisateur, ou un relecteur qui ne connaît pas mes corrections) attrape ce que je ne vois plus. → Pour chaque nouvelle partition, envoyer les pages à l'utilisateur avant publication, avec la liste cochée.
 
+- **Pédales** : l'usage les place sous la portée de fa ; la conversion actuelle les laisse sous la portée de sol quand la source les y met (Fantaisie danse). Deux tentatives de déplacement automatique ont faussé l'étendue des pédales (fins perdues) : refusées. À corriger dans la source (pédales rattachées à la portée de fa), pas par le convertisseur.
+
 ## 7. Décisions (utilisateur, 03/12/2026)
 
 - Une partition refusée par la relecture automatique **n'est pas publiée** : le build échoue tant qu'elle n'est pas corrigée.
