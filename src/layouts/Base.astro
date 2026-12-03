@@ -78,13 +78,15 @@ const NAV = [
 </script>
 <style is:global>
   :root {
-    --paper: #ffffff;
-    --ink: #111111;
-    --muted: #5c5c5c;
-    --rule: #dedede;
-    --rule-strong: #111111;
-    --band: #f3f3f2;
-    --play: #111111;
+    /* « Papier » (user choice A, 03/12/2026): the cream of the printed covers, ink of the pen clef. */
+    --paper: #f6f1e7;
+    --ink: #16181d;
+    --muted: #6b6457;
+    --rule: #d8ceb9;
+    --rule-strong: #16181d;
+    --band: #ece4d3;
+    --play: #16181d;
+    --brush: url(/pinceau/trait.png);
     --serif: "Libre Baskerville", Georgia, serif;
     --sans: Inter, system-ui, sans-serif;
     --gutter: clamp(1rem, 5vw, 4.5rem);
@@ -153,4 +155,19 @@ const NAV = [
     .score-table td.title { grid-column: 1 / -1; }
     .score-table td.ref, .score-table td.instrument { display: none; }
   }
+
+  /* ---------- Brush touches (user choices A1 + Q1, 03/12/2026) ----------
+     A brush stroke under the header and under page and section titles, brush lines between catalogue
+     rows; buttons stay crisp (solid ink), no stroke under them. Labels in spaced small capitals, like
+     « OPUS LIBRE · ÉDITION » on the printed scores. */
+  .site-header { border-bottom: 0 !important; background: var(--brush) no-repeat center bottom / 100% 7px; }
+  main h1::after, main h2:not(.eyebrow):not(.visually-hidden)::after { content: ""; display: block; height: 0.42em; width: min(14em, 70%); margin-top: 0.25em; background: var(--brush) no-repeat left center / contain; }
+  main h2:not(.eyebrow)::after { height: 0.5em; width: 9em; }
+  .eyebrow, .setting-name, legend, .count { font-family: var(--serif) !important; font-weight: 400 !important; letter-spacing: 0.3em !important; text-transform: uppercase; font-size: 0.66rem !important; }
+  .score-table, .score-table td { border: 0 !important; }
+  .score-table tr { background: var(--brush) no-repeat center bottom / 100% 3px; }
+  .score-table tr:hover td { background: #efe7d6; }
+  .quick a, .get a, .versions > a, .versions > span[aria-current] { border-color: var(--rule-strong) !important; }
+  .chips input:checked + span { background: var(--ink) !important; color: var(--paper) !important; border-color: var(--ink) !important; }
+  .player { border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
 </style>
