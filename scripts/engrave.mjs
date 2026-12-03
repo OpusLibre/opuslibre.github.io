@@ -20,6 +20,7 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import PDFDocument from "pdfkit";
+import sharp from "sharp";
 
 const run = promisify(execFile);
 const root = path.resolve(import.meta.dirname, "..");
@@ -68,6 +69,9 @@ function houseBody(ly, pitches) {
     .replace(/#\(set-global-staff-size [^)]*\)\s*/, "").replace(/\\paper\s*\{[^}]*\}\s*/, "")
     // Line and page breaks of the source's layout (MuseScore): LilyPond lays out the page itself.
     .replace(/\\(pageBreak|break)\b/g, "");
+  // musicxml2ly switches to \oneVoice whenever the other voice rests: auto-beams then join notes with
+  // opposite stem directions (long diagonal beams). Each voice keeps one direction for the whole piece.
+  body = body.replace(/\\(voiceOne|voiceTwo|voiceThree|voiceFour|oneVoice)\b(?!\s+\\Part)\s*/g, "");
   // In each staff, \voiceOne goes to the voice with the higher mean pitch.
   body = body.replace(/\\context Staff\s*=\s*"[^"]*"\s*<<[\s\S]*?>>/g, (staff) => {
     const voices = [...staff.matchAll(/\\voice(One|Two|Three|Four)\s+\\(Part\w+Voice(\w+))/g)];
@@ -96,11 +100,26 @@ function extractVerses(musicxml) {
   return { musicxml: clean, blocks };
 }
 
+/**
+ * Rests the source hides (print-object="no": the empty part of a second voice) would be printed by
+ * musicxml2ly; as <forward> they become invisible spacers.
+ */
+function hiddenRestsAsSpace(musicxml) {
+  return musicxml.replace(/<note\b[^>]*print-object="no"[^>]*>(?:(?!<\/note>)[\s\S])*?<rest\b[\s\S]*?<\/note>/g, (note) => {
+    const duration = /<duration>(\d+)<\/duration>/.exec(note)?.[1];
+    if (!duration) return note;
+    const voice = /<voice>([^<]+)<\/voice>/.exec(note)?.[1];
+    const staff = /<staff>([^<]+)<\/staff>/.exec(note)?.[1];
+    return `<forward><duration>${duration}</duration>${voice ? `<voice>${voice}</voice>` : ""}${staff ? `<staff>${staff}</staff>` : ""}</forward>`;
+  });
+}
+
 function versesMarkup(blocks) {
   if (blocks.length === 0) return "";
   const column = (text) => `\\column { ${text.trim().split(/\n\s*\n/).map((stanza) =>
     stanza.split("\n").map((l) => `\\line { ${lyString(l.trim())} }`).join(" ")).join(" \\vspace #0.7 ")} }`;
-  return `\\markup \\fontsize #-1 \\fill-line { \\null ${blocks.map(column).join(" \\null ")} \\null }`;
+  // Verses on their own page: the music is never split between pages to make room for them.
+  return `\\pageBreak\n\\markup \\fontsize #-1 \\fill-line { \\null ${blocks.map(column).join(" \\null ")} \\null }`;
 }
 
 /** Composer, title, work and version lines shared by the music header and the cover. */
@@ -189,13 +208,63 @@ async function editionPage(file, { credit }) {
 }
 
 /**
+ * Automatic review, part 1: what LilyPond itself says. Measures that drift (« Bar number is 102;
+ * expected 90 »: voices of different lengths after conversion), over-full pages and internal errors
+ * mean the engraving is wrong even if a PDF came out.
+ */
+function reviewLog(stderr) {
+  const rules = [
+    [/Bar number is \d+; expected \d+/, "mesures décalées (voix de longueurs différentes)"],
+    [/barcheck failed/i, "barre de mesure au mauvais endroit"],
+    [/over-full|overfull/i, "page ou ligne trop pleine"],
+    [/programming error/i, "erreur interne de LilyPond"],
+    [/this Voice needs a \\voiceXx/, "voix superposées sans direction"],
+  ];
+  const found = new Set();
+  for (const line of stderr.split("\n")) for (const [re, label] of rules) if (re.test(line)) found.add(label);
+  return [...found];
+}
+
+/**
+ * Automatic review, part 2: what the pages look like. Each page is rendered (Ghostscript, 40 dpi,
+ * grey) and nothing may be printed in the outer 6 mm on the left and right (a system running off the
+ * page), nor in the band between the music and the footer line.
+ */
+async function reviewPages(gs, pdf, dir) {
+  const problems = [];
+  const dpi = 40;
+  await run(gs, ["-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pnggray", `-r${dpi}`, `-sOutputFile=${path.join(dir, "review-%03d.png")}`, pdf]);
+  const pages = readdirSync(dir).filter((f) => /^review-\d+\.png$/.test(f)).sort();
+  const mm = (v) => Math.round((v / 25.4) * dpi);
+  for (const [i, f] of pages.entries()) {
+    const { data, info } = await sharp(path.join(dir, f)).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const [w, h] = [info.width, info.height];
+    const ink = (x0, x1, y0, y1) => {
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (data[y * w + x] < 140) return true;
+      return false;
+    };
+    if (ink(0, mm(6), 0, h) || ink(w - mm(6), w, 0, h)) problems.push(`page ${i + 1} : la musique sort des marges`);
+    // The footer is the lowest line of ink; at least 4 mm of blank paper must separate it from the music.
+    const rowInk = (y) => ink(mm(8), w - mm(8), y, y + 1);
+    let y = h - 1;
+    while (y > 0 && !rowInk(y)) y--; // bottom of the footer
+    while (y > 0 && rowInk(y)) y--; // top of the footer
+    let gap = 0;
+    while (y > 0 && !rowInk(y)) { y--; gap++; }
+    if (y > 0 && gap < mm(4)) problems.push(`page ${i + 1} : la musique touche le pied de page`);
+  }
+  for (const f of pages) await rm(path.join(dir, f));
+  return problems;
+}
+
+/**
  * @returns {Promise<Buffer|null>} the PDF, or null if LilyPond is unavailable or failed.
  */
 export async function engravePdf({ musicxml, meta, composer, credit, versionLabel, slug, log = console }) {
   const t = tools();
   const dir = await mkdtemp(path.join(tmpdir(), "opuslibre-engrave-"));
   try {
-    const verses = extractVerses(musicxml);
+    const verses = extractVerses(hiddenRestsAsSpace(musicxml));
     await writeFile(path.join(dir, "score.musicxml"), verses.musicxml);
     // Keep the source's beams when it has some (cross-staff passages); otherwise LilyPond beams by itself.
     const beaming = /<beam\b/.test(verses.musicxml) ? [] : ["--no-beaming"];
@@ -203,7 +272,7 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
     const { body, arranger } = houseBody(await readFile(path.join(dir, "raw.ly"), "utf8"), voicePitches(musicxml));
     const { work, version } = texts(meta, composer, versionLabel);
     const sourceShort = meta.recueil ? `Source : ${meta.recueil}` : `Source : ${meta.source.split(/[,(]/)[0].trim()}`;
-    const vars = (coverPage, withVerses = true) => [
+    const vars = (coverPage, withVerses = true, multiPage = false) => [
       `\\version "2.25.0"`,
       `#(ly:font-config-add-directory ${lyString(FONTS)})`,
       `olTitle = ${lyString(meta.titre)}`,
@@ -219,28 +288,42 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
       `olUrl = ${lyString(`opuslibre.github.io/fr/partitions/${slug}/`)}`,
       `olEmblem = ${lyString(path.join(STYLE, "clef.png"))}`,
       `olCover = ${coverPage ? "##t" : "##f"}`,
+      `olMultiPage = ${multiPage ? "##t" : "##f"}`,
       `\\include ${lyString(path.join(STYLE, "opuslibre.ily"))}`,
       body,
       withVerses ? versesMarkup(verses.blocks) : "",
     ].join("\n");
-    const engrave = async (coverPage, withVerses = true) => {
-      await writeFile(path.join(dir, "music.ly"), vars(coverPage, withVerses));
-      await run(t.lilypond, ["-dno-point-and-click", "-o", path.join(dir, "music"), path.join(dir, "music.ly")], { cwd: dir, maxBuffer: 1 << 24 });
+    const engrave = async (coverPage, withVerses = true, multiPage = false) => {
+      await writeFile(path.join(dir, "music.ly"), vars(coverPage, withVerses, multiPage));
+      const { stderr } = await run(t.lilypond, ["-dno-point-and-click", "-o", path.join(dir, "music"), path.join(dir, "music.ly")], { cwd: dir, maxBuffer: 1 << 24 });
+      const problems = reviewLog(stderr);
+      problems.push(...await reviewPages(t.gs, path.join(dir, "music.pdf"), dir));
+      if (problems.length) throw Object.assign(new Error("relecture"), { review: problems });
       return readFile(path.join(dir, "music.pdf"));
     };
+    const pageCount = async () => Number((await run(t.gs, ["-q", "-dNODISPLAY", "-dNOSAFER", "-c", `(${path.join(dir, "music.pdf")}) (r) file runpdfbegin pdfpagecount = quit`])).stdout.trim()) || 1;
     // Cover only for an original whose MUSIC takes several pages (verses printed after it do not count).
     let music = await engrave(false, false);
-    const counted = await run(t.gs, ["-q", "-dNODISPLAY", "-dNOSAFER", "-c", `(${path.join(dir, "music.pdf")}) (r) file runpdfbegin pdfpagecount = quit`]);
-    const pages = Number(counted.stdout.trim()) || 1;
-    if (!(meta.niveau === "original" && pages > 1)) return verses.blocks.length ? await engrave(false) : music;
+    const pages = await pageCount();
+    // Traditional airs never get a cover (user, 03/12/2026): only a named composer's original.
+    if (!(meta.niveau === "original" && pages > 1 && composer.dates)) {
+      if (!verses.blocks.length && pages === 1) return music;
+      // Music on several pages: systems balanced across the pages (verses alone on a page do not count).
+      return await engrave(false, true, pages > 1);
+    }
 
-    music = await engrave(true);
+    music = await engrave(true, true, true);
+    if ((await pageCount()) < 2) return await engrave(false, true, false);
     await cover(path.join(dir, "cover.pdf"), { meta, composer, work, version });
     await editionPage(path.join(dir, "edition.pdf"), { credit });
     await run(t.gs, ["-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite", "-dAutoRotatePages=/None",
       `-sOutputFile=${path.join(dir, "score.pdf")}`, path.join(dir, "cover.pdf"), path.join(dir, "music.pdf"), path.join(dir, "edition.pdf")]);
     return await readFile(path.join(dir, "score.pdf"));
   } catch (error) {
+    if (error.review) {
+      log.warn?.(`⚠ ${slug} : PDF LilyPond refusé à la relecture automatique — ${error.review.slice(0, 4).join(" ; ")} — PDF de secours.`);
+      return { rejected: error.review };
+    }
     log.warn?.(`⚠ ${slug} : gravure LilyPond impossible (${String(error.stderr || error.message).split("\n").filter(Boolean).slice(-3).join(" / ")}) — PDF de secours.`);
     return null;
   } finally {

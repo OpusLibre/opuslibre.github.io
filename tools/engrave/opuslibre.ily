@@ -37,9 +37,11 @@
   last-bottom-spacing.padding = 6
   %% Cross-staff beams and tuplets are not fully counted by the page breaker: keep a safety margin.
   system-system-spacing.stretchability = 30
-  ragged-last-bottom = ##t
+  %% Several pages: systems spread over every page, at least 2 per page (no last page with one system).
+  ragged-last-bottom = #(not olMultiPage)
+  ragged-bottom = #(not olMultiPage)
+  min-systems-per-page = #(if olMultiPage 2 1)
   indent = 0
-  ragged-bottom = ##t
   first-page-number = #(if olCover 2 1)
   print-first-page-number = ##t
 
@@ -65,9 +67,11 @@
 
 \layout {
   #(layout-set-staff-size 19)
+  %% Airier spacing: dense measures get more room, so fewer measures per line.
+  \context { \Score \override SpacingSpanner.common-shortest-duration = #(ly:make-moment 1/16) }
   \context { \Score \override BarNumber.font-shape = #'italic \override BarNumber.font-size = #-2 }
-  %% Tuplets: the number alone when the notes are beamed (house style of the old editions).
-  \context { \Voice \override TupletBracket.bracket-visibility = #'if-no-beam }
+  %% Tuplets: the number alone, no bracket (house style of the old editions).
+  \context { \Voice \override TupletBracket.bracket-visibility = ##f }
   %% Solo pieces: no instrument name in front of the staves.
   \context { \Staff \remove Instrument_name_engraver }
   \context { \PianoStaff \remove Instrument_name_engraver }

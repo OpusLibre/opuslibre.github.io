@@ -35,7 +35,7 @@ export async function mountViewer(root: HTMLElement): Promise<void> {
   const SCALE = 40;
   function render(): void {
     const width = Math.max(320, scoreEl.clientWidth);
-    tk.setOptions({ scale: SCALE, pageWidth: Math.round((width * 100) / SCALE), adjustPageHeight: true, breaks: "auto", svgViewBox: true, footer: "none", header: "none" });
+    tk.setOptions({ scale: SCALE, pageWidth: Math.round((width * 100) / SCALE), adjustPageHeight: true, breaks: "auto", breaksNoWidow: true, spacingLinear: 0.4, spacingNonLinear: 0.62, svgViewBox: true, footer: "none", header: "none" });
     tk.loadData(mei);
     scoreEl.innerHTML = Array.from({ length: tk.getPageCount() }, (_, i) => tk.renderToSVG(i + 1)).join("");
     drawOverlays();

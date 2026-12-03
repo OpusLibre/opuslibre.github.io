@@ -122,3 +122,22 @@ Pour chaque niveau, un dossier `contenus/partitions/<oeuvre>-<niveau>/` :
 - `annotations.json` facultatif (calques affichables à l'écran, voir le doc d'architecture).
 
 Puis : `npm run build` (échoue si un champ manque ou si l'artiste est inconnu), `npx playwright test`, commit en anglais, push avec le jeton `github-opuslibre` (la CI publie sur GitHub Pages). Envoyer à l'utilisateur les aperçus PNG et le rapport de `check.py`, en séparant ce qui est vérifié de ce qui reste un doute.
+
+## 6. Relire le PDF imprimé (obligatoire, règle utilisateur du 03/12/2026)
+
+Le build refuse déjà automatiquement un PDF LilyPond si : mesures décalées (« Bar number is X; expected Y »), page trop pleine, erreur interne, voix superposées sans direction, musique qui sort des marges ou touche le pied de page (scripts/engrave.mjs, `reviewLog` / `reviewPages`). Un refus publie le PDF de secours (Verovio) : le signaler à l'utilisateur.
+
+Ça ne suffit pas : relire soi-même CHAQUE page de CHAQUE PDF, en pleine résolution (≥ 90 dpi, une page par image ; jamais des vignettes ni des planches réduites) :
+```sh
+GS=~/.local/opt/lilypond-*/libexec/gs
+$GS -q -dBATCH -dNOPAUSE -sDEVICE=png16m -r90 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -sOutputFile=/scratchpad/relecture/<slug>-%02d.png build/files/p/<slug>/<clé>/score.pdf
+```
+Liste de contrôle, mesure par mesure contre la source :
+- portées : les deux portées présentes sur chaque système (pas de clé de sol qui disparaît), clés et armures justes ;
+- mesures : numérotation continue, aucune mesure tassée, pas plus de ~6 mesures par ligne pour une écriture dense (4 pour des doubles croches) ;
+- ligatures : pas de longues ligatures en diagonale ou entre deux voix ; triolets lisibles ;
+- silences : pas de silences visibles d'une seconde voix cachée dans la source ;
+- marges : rien ne dépasse à droite, rien ne touche le pied de page ;
+- équilibre : systèmes répartis sur les pages, jamais une dernière page avec une seule portée ; une page de musique seule avant les couplets ;
+- textes : titre, titre original, recueil, compositeur, version, pied de page ; couplets en colonnes après la musique.
+Corriger (outil, source ou mise en page), recompiler, relire à nouveau. Envoyer à l'utilisateur des aperçus nets (≥ 200 dpi) seulement après cette relecture.

@@ -93,7 +93,7 @@ function svgForPdf(svg) {
 
 /** A4 PDF (595 × 842 pt) engraved by Verovio: page units are tenths of a millimetre. */
 function renderPdf(toolkit, c, logo) {
-  toolkit.setOptions({ pageWidth: 2100, pageHeight: 2970, pageMarginLeft: 100, pageMarginRight: 100, pageMarginTop: 100, pageMarginBottom: 260, scale: 45, footer: "none", header: "auto", breaks: "auto", svgViewBox: true, adjustPageHeight: false });
+  toolkit.setOptions({ pageWidth: 2100, pageHeight: 2970, pageMarginLeft: 100, pageMarginRight: 100, pageMarginTop: 100, pageMarginBottom: 260, scale: 45, footer: "none", header: "auto", breaks: "auto", breaksNoWidow: true, spacingLinear: 0.4, spacingNonLinear: 0.62, svgViewBox: true, adjustPageHeight: false });
   toolkit.redoLayout();
   const doc = new PDFDocument({ size: "A4", margin: 0, info: { Title: c.title, Creator: "Opus Libre", Subject: `${c.source} ${c.licence} — ${c.licenceText}`, Keywords: `${c.licence}, partition libre, ${c.url}` } });
   const chunks = [];
@@ -196,8 +196,10 @@ for (const slug of slugs) {
   // Printed score: LilyPond house style (scripts/engrave.mjs); the screen engraving if LilyPond is missing.
   const versionLabel = meta.version || ({ debutant: "Débutant", intermediaire: "Intermédiaire", avance: "Avancé", original: "Original" })[meta.niveau];
   const engraved = await engravePdf({ musicxml: source, meta, composer: composers[meta.artiste], credit: c, versionLabel, slug });
-  if (!engraved && process.env.CI) problems.push(`${slug} : gravure LilyPond impossible en CI (voir l'avertissement ci-dessus).`);
-  await writeFile(path.join(out, "score.pdf"), engraved ?? await renderPdf(tk, c, logo));
+  // null = LilyPond missing or crashed (an error in CI); { rejected } = engraved but refused by the
+  // automatic review (margins, drifting measures…): the screen engraving is published instead.
+  if (engraved === null && process.env.CI) problems.push(`${slug} : gravure LilyPond impossible en CI (voir l'avertissement ci-dessus).`);
+  await writeFile(path.join(out, "score.pdf"), Buffer.isBuffer(engraved) ? engraved : await renderPdf(tk, c, logo));
   await mkdir(outPreviews, { recursive: true });
   await writeFile(path.join(outPreviews, `${slug}.svg`), renderPreview(tk));
   await writeFile(path.join(out, "score.musicxml"), musicxmlWithCredit(source, c));

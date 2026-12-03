@@ -63,6 +63,7 @@ Ne publier un niveau (débutant, intermédiaire, avancé) que s'il se distingue 
 - Nom du site à côté du logo : EB Garamond italique 500 (@fontsource/eb-garamond), la boucle de la clef à hauteur des lettres, la queue sous la ligne comme un jambage (choix B de l'utilisateur, 03/12/2026).
 - Logo : clef de fa au pinceau sumi, SANS les deux points (comme l'ancien logo du site). Fichiers : tools/engrave/clef.png (source), public/logo-clef.png, favicon.svg, apple-touch-icon.png.
 - Proposer des pistes vraiment différentes quand on demande un logo ou un visuel, et envoyer les aperçus en bonne définition (≥ 200 dpi), jamais pixelisés.
+- Relecture des PDF : contrôle automatique au build + relecture page par page en pleine résolution, mesure par mesure (portées, mesures, densité, marges, équilibre des pages) : voir la section 6 de la skill opuslibre-arrangement (règle utilisateur, 03/12/2026).
 - Couplets imprimés à part (longs textes) : sortis de la musique et composés en colonnes après elle.
 
 ## Gravure LilyPond (27/11/2026)
