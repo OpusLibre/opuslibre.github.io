@@ -6,6 +6,8 @@
   a hairpin starting between two notes) are written with `@staff` + `@tstamp` (and `@tstamp2`) instead of being dropped;
 - import: `@startid` / `@endid` pointing to a note inside a chord (as Verovio writes them) resolve to that chord;
 - import: a `staffGrp` with an `instrDef` but no `label` (an unnamed piano) is one part, not one part per staff;
+- export/import: an invisible measure rest (empty second voice) is an `mSpace`, not a visible `mRest`;
+- export: annotations between two chords (MuseScore TimeTick segments) are exported too;
 - import: a `dynam` made of words ("dim.", "dolce") without `@label` becomes a text direction.
 
 The workflow `.github/workflows/musescore.yml` builds it and publishes the AppImage as a release asset.

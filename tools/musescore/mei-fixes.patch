@@ -1,5 +1,5 @@
 diff --git a/src/importexport/mei/internal/meiexporter.cpp b/src/importexport/mei/internal/meiexporter.cpp
-index a8001b0c..ed870931 100644
+index a8001b0c..9eb4677a 100644
 --- a/src/importexport/mei/internal/meiexporter.cpp
 +++ b/src/importexport/mei/internal/meiexporter.cpp
 @@ -22,7 +22,9 @@
@@ -76,7 +76,7 @@ index a8001b0c..ed870931 100644
      for (auto controlEvent : m_tstampControlEventMap) {
          if (controlEvent.first->isFermata()) {
              success = success && this->writeFermata(toFermata(controlEvent.first), controlEvent.second.first,
-@@ -929,6 +899,145 @@ bool MeiExporter::writeMeasure(const Measure* measure, int& measureN, bool& isFi
+@@ -929,6 +899,147 @@ bool MeiExporter::writeMeasure(const Measure* measure, int& measureN, bool& isFi
      return success;
  }
  
@@ -144,7 +144,9 @@ index a8001b0c..ed870931 100644
 +    bool success = true;
 +    std::vector<const EngravingItem*> events;
 +
-+    for (const Segment* segment = measure->first(SegmentType::ChordRest); segment; segment = segment->next(SegmentType::ChordRest)) {
++    // Annotations between two chords are in TimeTick segments
++    const SegmentType annotationSegments = SegmentType::ChordRest | SegmentType::TimeTick;
++    for (const Segment* segment = measure->first(annotationSegments); segment; segment = segment->next(annotationSegments)) {
 +        for (const EngravingItem* element : segment->annotations()) {
 +            if (element->isDynamic() || element->isExpression() || element->isPlayTechAnnotation() || element->isStaffText()
 +                || element->isSystemText() || element->isTempoText() || element->isRehearsalMark()) {
@@ -222,6 +224,17 @@ index a8001b0c..ed870931 100644
  /**
   * Write a staff and its content.
   * Checks if each voice has some content.
+@@ -1466,6 +1577,10 @@ bool MeiExporter::writeRest(const Rest* rest, const Staff* staff)
+         std::string xmlId = this->getXmlIdFor(rest, 'm');
+         meiMRest.Write(mRestNode, xmlId);
+         this->fillControlEventMap(xmlId, rest);
++        // An invisible measure rest (e.g., an empty second voice) is a measure space
++        if (!rest->visible()) {
++            mRestNode.set_name("mSpace");
++        }
+     } else {
+         bool closingBeam = false;
+         bool closingTuplet = false;
 diff --git a/src/importexport/mei/internal/meiexporter.h b/src/importexport/mei/internal/meiexporter.h
 index 66973319..066ac1e2 100644
 --- a/src/importexport/mei/internal/meiexporter.h
@@ -246,10 +259,30 @@ index 66973319..066ac1e2 100644
      void addToRepeatMarkList(const engraving::EngravingItem* repeatMark, pugi::xml_node node, const std::string& xmlId);
      void addJumpToRepeatMarks();
 diff --git a/src/importexport/mei/internal/meiimporter.cpp b/src/importexport/mei/internal/meiimporter.cpp
-index 63ba60e9..04be1407 100644
+index 63ba60e9..2d0ca492 100644
 --- a/src/importexport/mei/internal/meiimporter.cpp
 +++ b/src/importexport/mei/internal/meiimporter.cpp
-@@ -2100,9 +2100,16 @@ bool MeiImporter::readNote(pugi::xml_node noteNode, Measure* measure, int track,
+@@ -1674,7 +1674,7 @@ bool MeiImporter::readElements(pugi::xml_node parentNode, Measure* measure, int
+             success = success && this->readFTrem(xpathNode.node(), measure, track, ticks);
+         } else if (elementName == "graceGrp" && !m_readingGraceNotes) {
+             success = success && this->readGraceGrp(xpathNode.node(), measure, track, ticks);
+-        } else if (elementName == "mRest" && !m_readingGraceNotes) {
++        } else if ((elementName == "mRest" || elementName == "mSpace") && !m_readingGraceNotes) {
+             success = success && this->readMRest(xpathNode.node(), measure, track, ticks);
+         } else if (elementName == "note") {
+             success = success && this->readNote(xpathNode.node(), measure, track, ticks);
+@@ -1987,6 +1987,10 @@ bool MeiImporter::readMRest(pugi::xml_node mRestNode, Measure* measure, int trac
+     rest->setTicks(m_currentTimeSig);
+     rest->setDurationType(DurationType::V_MEASURE);
+     rest->setTrack(track);
++    // A measure space is an invisible measure rest
++    if (std::string(mRestNode.name()) == "mSpace") {
++        rest->setVisible(false);
++    }
+     segment->add(rest);
+ 
+     // Also add mRest as @startid / @endid
+@@ -2100,9 +2104,16 @@ bool MeiImporter::readNote(pugi::xml_node noteNode, Measure* measure, int track,
      // If there is a reference to the note in the MEI, add it the maps (e.g., for ties)
      if (m_startIdChordRests.count(meiNote.m_xmlId)) {
          m_startIdNotes[meiNote.m_xmlId] = note;
@@ -266,7 +299,7 @@ index 63ba60e9..04be1407 100644
      }
  
      int tpc1 = Transpose::transposeTpc(pitchSt.tpc2, interval, true);
-@@ -2555,6 +2562,24 @@ bool MeiImporter::readDynam(pugi::xml_node dynamNode, Measure* measure)
+@@ -2555,6 +2566,24 @@ bool MeiImporter::readDynam(pugi::xml_node dynamNode, Measure* measure)
      libmei::Dynam meiDynam;
      meiDynam.Read(dynamNode);
  
@@ -291,7 +324,7 @@ index 63ba60e9..04be1407 100644
      Dynamic* dynamic = toDynamic(this->addAnnotation(meiDynam, measure));
      if (!dynamic) {
          // Warning message given in MeiImporter::addAnnotation
-@@ -3392,7 +3417,9 @@ bool MeiImporter::buildScoreParts(pugi::xml_node scoreDefNode)
+@@ -3392,7 +3421,9 @@ bool MeiImporter::buildScoreParts(pugi::xml_node scoreDefNode)
      bool warning = false;
  
      // First try to build the list of parts from the labels
@@ -302,7 +335,7 @@ index 63ba60e9..04be1407 100644
      for (pugi::xpath_node labelXpathNode : labels) {
          pugi::xml_node labelNode = labelXpathNode.node();
          if (!labelNode) {
-@@ -3401,6 +3428,18 @@ bool MeiImporter::buildScoreParts(pugi::xml_node scoreDefNode)
+@@ -3401,6 +3432,18 @@ bool MeiImporter::buildScoreParts(pugi::xml_node scoreDefNode)
  
          Part* part = new Part(m_score);
  
