@@ -149,7 +149,9 @@ function texts(meta, composer, versionLabel) {
   // A named version that is just the formation (« Piano ») says nothing more than the score itself.
   const named = meta.version && meta.version.toLowerCase() !== formation.toLowerCase() ? meta.version : "";
   const version = versionLabel === "Original" ? `Texte original · ${formation}` : meta.version ? named : `${versionLabel} · ${formation}`;
-  return { work, version };
+  // On the music page an original needs no « Texte original · piano » line (user, 04/12/2026); the cover keeps it.
+  const pageVersion = versionLabel === "Original" ? "" : version;
+  return { work, version, pageVersion };
 }
 
 async function cover(file, { meta, composer, work, version }) {
@@ -325,11 +327,11 @@ export async function engraveMuseScorePdf({ musicxml, meta, composer, credit, ve
   const lily = tools();
   const dir = await mkdtemp(path.join(tmpdir(), "opuslibre-mscore-"));
   try {
-    const { work, version } = texts(meta, composer, versionLabel);
+    const { work, version, pageVersion } = texts(meta, composer, versionLabel);
     const sourceShort = meta.recueil ? `Source : ${meta.recueil}` : `Source : ${meta.source.split(/[,(]/)[0].trim()}`;
     const subtitle = [meta.titre_original, work].filter(Boolean).join(" · ");
     await writeFile(path.join(dir, "in.xml"), museScoreXml(musicxml, {
-      title: meta.titre, subtitle, version,
+      title: meta.titre, subtitle, version: pageVersion,
       composer: composer.dates ? `${composer.name} (${composer.dates.replace("–", " – ")})` : composer.name,
       source: `${sourceShort} · partition libre (${credit.licence})`,
     }));
@@ -370,7 +372,7 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
     const beaming = /<beam\b/.test(verses.musicxml) ? [] : ["--no-beaming"];
     await run(t.musicxml2ly, [...beaming, "-o", path.join(dir, "raw.ly"), path.join(dir, "score.musicxml")], { cwd: dir });
     const { body, arranger } = houseBody(await readFile(path.join(dir, "raw.ly"), "utf8"), voicePitches(musicxml));
-    const { work, version } = texts(meta, composer, versionLabel);
+    const { work, version, pageVersion } = texts(meta, composer, versionLabel);
     const sourceShort = meta.recueil ? `Source : ${meta.recueil}` : `Source : ${meta.source.split(/[,(]/)[0].trim()}`;
     const vars = (coverPage, withVerses = true, multiPage = false) => [
       `\\version "2.25.0"`,
@@ -381,7 +383,7 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
       `olComposer = ${lyString(composer.name)}`,
       `olDates = ${lyString(composer.dates ? composer.dates.replace("–", " – ") : "")}`,
       `olArranger = ${lyString(arranger ? `Accompagnement : ${arranger}` : "")}`,
-      `olVersion = ${lyString(version)}`,
+      `olVersion = ${lyString(pageVersion)}`,
       `olRunning = ${lyString(`${meta.titre} — ${composer.short}`)}`,
       `olSource = ${lyString(sourceShort)}`,
       `olLicence = ${lyString(`partition libre (${credit.licence})`)}`,
