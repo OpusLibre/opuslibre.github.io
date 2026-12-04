@@ -8,9 +8,10 @@ import { VerovioToolkit } from "verovio/esm";
 
 const tk = new VerovioToolkit(await createVerovioModule());
 
+// Page: A4 at 1.4 × (2940 × 4158 layout units, drawn at 37 %): a staff of about 6.5 mm, Singer's density.
 export const HOUSE = {
-  pageWidth: 2100, pageHeight: 2970, pageMarginLeft: 110, pageMarginRight: 110, pageMarginTop: 100, pageMarginBottom: 100,
-  scale: 52, spacingLinear: 0.4, spacingNonLinear: 0.62, spacingStaff: 10, spacingSystem: 14, justifyVertically: true,
+  pageWidth: 2940, pageHeight: 4158, pageMarginLeft: 154, pageMarginRight: 154, pageMarginTop: 140, pageMarginBottom: 280,
+  scale: 37, spacingLinear: 0.4, spacingNonLinear: 0.62, spacingStaff: 18, spacingSystem: 14, justifyVertically: true,
   breaks: "auto", footer: "none", header: "auto",
 };
 
@@ -56,6 +57,9 @@ function heads(svg, id) {
 export function redrawCrossStaffSlurs(svg, slurs) {
   for (const { id, start, end, dir } of slurs) {
     const a = heads(svg, start), b = heads(svg, end);
+    // only when both ends are on the same system (a slur broken by a system break keeps Verovio's two pieces)
+    const sysOf = id => { const i = svg.indexOf(`<g id="${id}" class="`); return i < 0 ? -1 : svg.lastIndexOf('class="system"', i); };
+    if (sysOf(start) !== sysOf(end)) continue;
     if (!a || !b || !new RegExp(`<g id="${id}" class="slur">\\s*<path d="[^"]*"`).test(svg)) continue;
     const below = dir === "below";
     const pick = pts => pts.reduce((p, q) => (below ? q[1] > p[1] : q[1] < p[1]) ? q : p);

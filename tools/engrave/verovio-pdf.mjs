@@ -13,20 +13,29 @@ import { chromium } from "playwright";
 import { cover, editionPage, tools } from "../../scripts/engrave.mjs";
 import { credit } from "../../scripts/credit.mjs";
 import { engrave, pageHead } from "./verovio-layout.mjs";
+import { resolveCollisions } from "./verovio-collisions.mjs";
 
-const [cfgPath, out] = process.argv.slice(2);
+const args = process.argv.slice(2), draft = args.includes("--draft");
+const [cfgPath, out] = args.filter(a => !a.startsWith("--"));
 const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
 const base = path.dirname(path.resolve(cfgPath));
 const pages = [];
+let collisions = 0;
 for (const [i, mv] of cfg.movements.entries()) {
   const head = pageHead({
     title: [...(i === 0 ? cfg.title ?? [] : []), ...(mv.title ?? [])],
     composer: i === 0 ? cfg.composer : undefined, arranger: i === 0 ? cfg.arranger : undefined,
   });
-  const r = engrave(fs.readFileSync(path.resolve(base, mv.mei), "utf8"), { head, options: mv.options ?? {} });
-  console.log(mv.title?.join(" ") ?? mv.mei, "—", r.summary, "—", r.pages.length, "pages");
-  pages.push(...r.pages);
+  const mei = fs.readFileSync(path.resolve(base, mv.mei), "utf8");
+  const r = engrave(mei, { head, options: mv.options ?? {} });
+  // No overlap is accepted (user rule): resolve, and refuse the PDF if anything is left (unless --draft).
+  const { pages: clean, remaining } = await resolveCollisions(r.pages, mei);
+  console.log(mv.title?.join(" ") ?? mv.mei, "—", r.pages.length, "pages —", remaining.length, "collision(s)");
+  for (const c of remaining) console.log(`   p. ${c.page} m. ${c.bar} : ${c.what}`);
+  collisions += remaining.length;
+  pages.push(...clean);
 }
+if (collisions && !draft) { console.error(`PDF refusé : ${collisions} collision(s) (--draft pour un brouillon)`); process.exit(1); }
 const footer = `Opus Libre · Édition ${cfg.year ?? new Date().getFullYear()}`;
 const b64 = f => fs.readFileSync(new URL(f, import.meta.url)).toString("base64");
 const leipzig = b64("./fonts/Leipzig.ttf"), baskerville = b64("./fonts/LibreBaskerville.ttf"), clef = b64("./clef.png");
