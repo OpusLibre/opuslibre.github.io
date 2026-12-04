@@ -96,13 +96,14 @@
     "annotations": 0
   },
   "brahms-symphonie-3-poco-allegretto-original": {
-    "key": "ba49f5912c847688",
-    "base": "/p/brahms-symphonie-3-poco-allegretto-original/ba49f5912c847688/",
+    "key": "598fae8bfff14bf9",
+    "base": "/p/brahms-symphonie-3-poco-allegretto-original/598fae8bfff14bf9/",
     "meta": {
       "titre": "Poco allegretto",
       "oeuvre": "brahms-symphonie-3-poco-allegretto",
       "artiste": "brahms",
       "niveau": "original",
+      "gravure": "musescore",
       "version": "Réduction (Singer)",
       "formation": "piano",
       "reference": "op. 90",

@@ -58,6 +58,7 @@ Ne publier un niveau (débutant, intermédiaire, avancé) que s'il se distingue 
 
 ## PDF imprimables et logo (utilisateur, 03/12/2026)
 
+- Deux moteurs (04/12/2026) : LilyPond par défaut ; `gravure: musescore` (meta.md) pour les pièces que musicxml2ly abîme (Brahms original). MuseScore tourne sans écran avec MU_QT_QPA_PLATFORM=offscreen (pas QT_QPA_PLATFORM seul) ; local : ~/.local/opt/musescore (+ libs GL dans extra/) ; style tools/engrave/opuslibre.mss.
 - Gravure des PDF avec LilyPond (scripts/engrave.mjs + tools/engrave/opuslibre.ily), police Libre Baskerville. CI : LilyPond 2.25.35 téléchargé ; en CI un échec de gravure fait échouer le build (pas de PDF de secours silencieux).
 - Page de couverture SEULEMENT pour une version originale dont la musique tient sur plusieurs pages. Sinon « feuillet » minimaliste : bloc titre en haut de la première page, rien d'autre. Les petites pièces (airs irlandais) n'ont jamais de couverture.
 - Sur la couverture, l'artiste et son œuvre sont à l'honneur ; l'édition reste discrète, en pied de page : clef + « OPUS LIBRE · ÉDITION », la clef ALIGNÉE (centrée) sur les capitales du texte.

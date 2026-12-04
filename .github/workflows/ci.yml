@@ -22,6 +22,14 @@ jobs:
         run: |
           curl -sSfL https://gitlab.com/lilypond/lilypond/-/releases/v2.25.35/downloads/lilypond-2.25.35-linux-x86_64.tar.gz | tar xz -C "$RUNNER_TEMP"
           echo "LILYPOND=$RUNNER_TEMP/lilypond-2.25.35/bin/lilypond" >> "$GITHUB_ENV"
+      # MuseScore engraves the scores marked `gravure: musescore` (dense reductions musicxml2ly cannot convert).
+      - name: MuseScore
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libopengl0 libglx0 libxkbcommon-x11-0 libxcb-cursor0 libnss3 fontconfig >/dev/null
+          curl -sSfL -o "$RUNNER_TEMP/mscore.AppImage" https://github.com/musescore/MuseScore/releases/download/v4.7.7/MuseScore-Studio-4.7.7.261109195-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/mscore.AppImage" && (cd "$RUNNER_TEMP" && ./mscore.AppImage --appimage-extract >/dev/null)
+          echo "MUSESCORE=$RUNNER_TEMP/squashfs-root/AppRun" >> "$GITHUB_ENV"
+          mkdir -p ~/.local/share/fonts && cp tools/engrave/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f
       # Validates every score (metadata, licence, annotation anchors), then builds the static site into dist/.
       - run: npm run build
       # Responsive and behaviour checks (390, 768, 1440 px) on the built site; a failure blocks the deployment.

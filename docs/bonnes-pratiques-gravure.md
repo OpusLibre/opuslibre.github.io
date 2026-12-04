@@ -60,7 +60,8 @@ Chaque point dit **comment on le vérifie** : [auto] = contrôlé par le build (
 ## 7. Décisions (utilisateur, 03/12/2026)
 
 - Une partition refusée par la relecture automatique **n'est pas publiée** : le build échoue tant qu'elle n'est pas corrigée.
-- Exception unique, temporaire : les partitions déjà en ligne avant la règle, listées dans `TOLERATED` (scripts/build-scores.mjs) avec la raison. Chaque entrée est une dette à rembourser ; une nouvelle partition n'y entre jamais. Aujourd'hui : Brahms *Poco allegretto* original (à remplacer).
+- Exception unique, temporaire : les partitions déjà en ligne avant la règle, listées dans `TOLERATED` (scripts/build-scores.mjs) avec la raison. Chaque entrée est une dette à rembourser ; une nouvelle partition n'y entre jamais. Aujourd'hui : aucune (le Brahms original est gravé par MuseScore depuis le 04/12/2026 et passe la relecture).
 - Le refus des liaisons non terminées est rétabli ; la densité est mesurée au build.
 - Avant chaque publication d'une nouvelle partition : envoyer à l'utilisateur les pages en bonne définition avec cette liste cochée, et attendre son accord.
 - Les MusicXML repris de la source de transcription (dépôt music-sheet-transcription) doivent passer `transcription check` et `transcription lint` sans erreur avant d'être importés ; une erreur se corrige dans la source, pas ici.
+- Moteur de gravure : LilyPond par défaut ; `gravure: musescore` dans meta.md pour les partitions que la conversion MusicXML → LilyPond abîme (réductions denses, voix d'une portée à l'autre, liaisons entre voix). Même style maison (tools/engrave/opuslibre.mss), même couverture, même relecture des pages. La mesure de densité n'existe que pour LilyPond : relecture à l'œil obligatoire pour MuseScore.

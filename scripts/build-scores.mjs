@@ -23,7 +23,7 @@ import SVGtoPDF from "svg-to-pdfkit";
 import path from "node:path";
 import midiPkg from "@tonejs/midi";
 import { credit, musicxmlWithCredit, ascii } from "./credit.mjs";
-import { engravePdf } from "./engrave.mjs";
+import { engravePdf, engraveMuseScorePdf } from "./engrave.mjs";
 const { Midi } = midiPkg;
 
 const PIPELINE_VERSION = "5";
@@ -36,8 +36,6 @@ const PIPELINE_VERSION = "5";
  * - any other string: a review finding (its beginning) accepted on the LilyPond PDF.
  */
 const TOLERATED = {
-  // Voices drift after conversion; source to rework (reduction by Singer, very dense).
-  "brahms-symphonie-3-poco-allegretto-original": ["pdf-de-secours"],
 };
 const root = path.resolve(import.meta.dirname, "..");
 const scoresDir = path.join(root, "contenus/partitions");
@@ -207,7 +205,9 @@ for (const slug of slugs) {
   await writeFile(path.join(out, "score.mid"), midi);
   // Printed score: LilyPond house style (scripts/engrave.mjs); the screen engraving if LilyPond is missing.
   const versionLabel = meta.version || ({ debutant: "Débutant", intermediaire: "Intermédiaire", avance: "Avancé", original: "Original" })[meta.niveau];
-  const engraved = await engravePdf({ musicxml: source, meta, composer: composers[meta.artiste], credit: c, versionLabel, slug, tolerated: TOLERATED[slug] ?? [] });
+  // meta `gravure: musescore`: engraved by MuseScore (dense scores musicxml2ly cannot convert); default LilyPond.
+  const engrave = meta.gravure === "musescore" ? engraveMuseScorePdf : engravePdf;
+  const engraved = await engrave({ musicxml: source, meta, composer: composers[meta.artiste], credit: c, versionLabel, slug, tolerated: TOLERATED[slug] ?? [] });
   // null = LilyPond missing or crashed; { rejected } = refused by the automatic review. Both BLOCK the
   // publication (user rule 03/12/2026: no score goes online below the quality bar,
   // docs/bonnes-pratiques-gravure.md), except the scores listed in TOLERATED.

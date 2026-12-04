@@ -271,6 +271,75 @@ async function reviewPages(gs, pdf, dir) {
   return problems;
 }
 
+/** MuseScore: MU_QT_QPA_PLATFORM=offscreen lets it run without a display. */
+function findMuseScore() {
+  if (process.env.MUSESCORE) return process.env.MUSESCORE;
+  const local = path.join(homedir(), ".local/opt/musescore/squashfs-root/AppRun");
+  return existsSync(local) ? local : "mscore";
+}
+
+const xmlText = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** House title block for MuseScore: positioned credits (title, subtitle, composer, version), no rights line. */
+function museScoreXml(musicxml, { title, subtitle, composer, version, source }) {
+  const W = Number(/<page-width>([\d.]+)<\/page-width>/.exec(musicxml)?.[1] ?? 1200);
+  const H = Number(/<page-height>([\d.]+)<\/page-height>/.exec(musicxml)?.[1] ?? 1697);
+  const margin = 90;
+  const credit = (type, x, y, justify, valign, size, text, style = "") =>
+    text ? `<credit page="1"><credit-type>${type}</credit-type><credit-words default-x="${x}" default-y="${y}" justify="${justify}" valign="${valign}" font-size="${size}"${style}>${xmlText(text)}</credit-words></credit>` : "";
+  const credits = [
+    credit("title", W / 2, H - 60, "center", "top", 24, title),
+    credit("subtitle", W / 2, H - 130, "center", "top", 11, subtitle, ' font-style="italic"'),
+    credit("composer", W - margin, H - 190, "right", "bottom", 11, composer),
+    credit("lyricist", margin, H - 190, "left", "bottom", 8.5, version.toUpperCase(), ' letter-spacing="2"'),
+  ].join("");
+  let x = musicxml.replace(/<credit\b[\s\S]*?<\/credit>\s*/g, "").replace(/<movement-title>[\s\S]*?<\/movement-title>\s*/, "");
+  x = /<work>/.test(x) ? x.replace(/<work>[\s\S]*?<\/work>/, `<work><work-title>${xmlText(title)}</work-title></work>`) : x;
+  x = x.replace(/<source>[\s\S]*?<\/source>/, "").replace("</identification>", `<source>${xmlText(source)}</source></identification>`);
+  return x.replace("<part-list>", `${credits}<part-list>`);
+}
+
+/**
+ * Engraving by MuseScore itself, for scores that musicxml2ly cannot convert faithfully (dense
+ * reductions, voices crossing staves, ties between voices): same house style (tools/engrave/
+ * opuslibre.mss), same cover and edition page, same page review (margins, footer).
+ */
+export async function engraveMuseScorePdf({ musicxml, meta, composer, credit, versionLabel, slug, tolerated = [], log = console }) {
+  const lily = tools();
+  const dir = await mkdtemp(path.join(tmpdir(), "opuslibre-mscore-"));
+  try {
+    const { work, version } = texts(meta, composer, versionLabel);
+    const sourceShort = meta.recueil ? `Source : ${meta.recueil}` : `Source : ${meta.source.split(/[,(]/)[0].trim()}`;
+    const subtitle = [meta.titre_original, work].filter(Boolean).join(" · ");
+    await writeFile(path.join(dir, "in.xml"), museScoreXml(musicxml, {
+      title: meta.titre, subtitle, version,
+      composer: composer.dates ? `${composer.name} (${composer.dates.replace("–", " – ")})` : composer.name,
+      source: `${sourceShort} · partition libre (${credit.licence})`,
+    }));
+    const env = { ...process.env, MU_QT_QPA_PLATFORM: "offscreen", QT_QPA_PLATFORM: "offscreen" };
+    const extra = path.join(homedir(), ".local/opt/musescore/extra/root/usr/lib/x86_64-linux-gnu");
+    if (existsSync(extra)) env.LD_LIBRARY_PATH = [extra, process.env.LD_LIBRARY_PATH].filter(Boolean).join(":");
+    await run(findMuseScore(), ["-S", path.join(STYLE, "opuslibre.mss"), "-o", path.join(dir, "music.pdf"), path.join(dir, "in.xml")], { cwd: dir, env, maxBuffer: 1 << 24 });
+    const problems = (await reviewPages(lily.gs, path.join(dir, "music.pdf"), dir)).filter((p) => !tolerated.some((t) => p.startsWith(t)));
+    if (problems.length) {
+      log.warn?.(`⚠ ${slug} : PDF MuseScore refusé à la relecture automatique — ${problems.join(" ; ")}`);
+      return { rejected: problems };
+    }
+    const pages = Number((await run(lily.gs, ["-q", "-dNODISPLAY", "-dNOSAFER", "-c", `(${path.join(dir, "music.pdf")}) (r) file runpdfbegin pdfpagecount = quit`])).stdout.trim()) || 1;
+    if (!(meta.niveau === "original" && pages > 1 && composer.dates)) return await readFile(path.join(dir, "music.pdf"));
+    await cover(path.join(dir, "cover.pdf"), { meta, composer, work, version });
+    await editionPage(path.join(dir, "edition.pdf"), { credit });
+    await run(lily.gs, ["-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite", "-dAutoRotatePages=/None",
+      `-sOutputFile=${path.join(dir, "score.pdf")}`, path.join(dir, "cover.pdf"), path.join(dir, "music.pdf"), path.join(dir, "edition.pdf")]);
+    return await readFile(path.join(dir, "score.pdf"));
+  } catch (error) {
+    log.warn?.(`⚠ ${slug} : gravure MuseScore impossible (${String(error.stderr || error.message).split("\n").filter(Boolean).slice(-2).join(" / ")}).`);
+    return null;
+  } finally {
+    if (!process.env.OL_KEEP) await rm(dir, { recursive: true, force: true });
+  }
+}
+
 /**
  * @returns {Promise<Buffer|null>} the PDF, or null if LilyPond is unavailable or failed.
  */
