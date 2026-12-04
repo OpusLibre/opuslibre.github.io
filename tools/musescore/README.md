@@ -4,6 +4,7 @@
 
 - export: control events that do not start on a note of their own voice (a dynamic under a held note,
   a hairpin starting between two notes) are written with `@staff` + `@tstamp` (and `@tstamp2`) instead of being dropped;
+- export: hairpins, octaves, pedals and trills end with `@tstamp2` (the point in time where the line stops); MuseScore's end chord is the note *after* the line, so an `@endid` on it made other readers (Verovio) draw the line one note too far;
 - import: `@startid` / `@endid` pointing to a note inside a chord (as Verovio writes them) resolve to that chord;
 - import: a `staffGrp` with an `instrDef` but no `label` (an unnamed piano) is one part, not one part per staff;
 - export/import: an invisible measure rest (empty second voice) is an `mSpace`, not a visible `mRest`;

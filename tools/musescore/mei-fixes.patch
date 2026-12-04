@@ -28,7 +28,7 @@ index 2fc33bd9..27d8ce0f 100644
          meiTuplet.SetBracketPlace(libmei::STAFFREL_basic_above);
          meiTuplet.SetNumPlace(libmei::STAFFREL_basic_above);
 diff --git a/src/importexport/mei/internal/meiexporter.cpp b/src/importexport/mei/internal/meiexporter.cpp
-index a8001b0c..9eb4677a 100644
+index a8001b0c..82546d12 100644
 --- a/src/importexport/mei/internal/meiexporter.cpp
 +++ b/src/importexport/mei/internal/meiexporter.cpp
 @@ -22,7 +22,9 @@
@@ -221,13 +221,13 @@ index a8001b0c..9eb4677a 100644
 +}
 +
 +/**
-+ * Add a @tstamp2 to a spanner whose end is not on a ChordRest (no @endid will be written).
++ * Add a @tstamp2 to a hairpin, octave, pedal or trill: the point in time where the line ends
++ * (an @endid would point to the note after the line, which other readers take as included).
 + */
 +
 +void MeiExporter::addTstamp2(pugi::xml_node node, const Spanner* spanner, const Measure* measure)
 +{
 +    if (!(spanner->isHairpin() || spanner->isOttava() || spanner->isPedal() || spanner->isTrill())
-+        || (spanner->endElement() && spanner->endElement()->isChordRest())
 +        || node.attribute("tstamp2") || node.attribute("endid")) {
 +        return;
 +    }
@@ -264,6 +264,17 @@ index a8001b0c..9eb4677a 100644
      } else {
          bool closingBeam = false;
          bool closingTuplet = false;
+@@ -2363,7 +2478,9 @@ void MeiExporter::fillControlEventMap(const std::string& xmlId, const ChordRest*
+         if (spanner && (spanner->isHairpin() || spanner->isOttava() || spanner->isPedal() || spanner->isSlur() || spanner->isTrill())) {
+             if (spanner->startCR() == chordRest) {
+                 m_startingControlEventList.push_back(std::make_pair(spanner, "#" + xmlId));
+-            } else if (spanner->endCR() == chordRest) {
++            } else if (spanner->endCR() == chordRest && spanner->isSlur()) {
++                // Hairpins, octaves, pedals and trills end at a point in time (MuseScore's end chord is the one
++                // *after* the line): they get a @tstamp2 (see addTstamp2), not an @endid on the next note
+                 m_endingControlEventMap[spanner] = "#" + xmlId;
+             }
+         }
 diff --git a/src/importexport/mei/internal/meiexporter.h b/src/importexport/mei/internal/meiexporter.h
 index 66973319..066ac1e2 100644
 --- a/src/importexport/mei/internal/meiexporter.h
