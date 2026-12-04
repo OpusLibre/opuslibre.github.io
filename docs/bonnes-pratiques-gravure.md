@@ -26,7 +26,7 @@ Chaque point dit **comment on le vérifie** : [auto] = contrôlé par le build (
 
 11. Rien ne sort des marges, rien ne touche le pied de page ni l'en-tête. [auto]
 12. Densité : l'écart moyen entre deux colonnes de notes d'un système est d'au moins 1,9 interligne (mesuré par LilyPond pour chaque système) ; jamais de notes qui se touchent. [auto] + [œil]
-13. Équilibre : systèmes répartis également sur les pages ; jamais une dernière page avec un seul système ; jamais une mesure seule sur la dernière ligne : les deux dernières lignes se partagent les mesures (utilisateur, 04/12/2026). [auto] (min. 2 systèmes par page ; rééquilibrage des dernières lignes pour Verovio) + [œil]
+13. Équilibre : systèmes répartis également sur les pages ; jamais une dernière page avec un seul système ; toutes les lignes, la dernière comprise, prennent toute la largeur de la page, et les mesures sont réparties pour que chaque ligne soit étirée à peu près autant (jamais une mesure seule sur la dernière ligne) (utilisateur, 04/12/2026). [auto] (min. 2 systèmes par page ; répartition équilibrée des mesures pour Verovio) + [œil]
 14. Tournes de page : une page se termine, si possible, sur une fin de phrase ou un silence, jamais au milieu d'un trait rapide. [œil]
 15. Espacement vertical : assez d'espace entre portées pour les nuances, doigtés et liaisons, sans collision ; les deux portées d'un piano restent visuellement liées. [œil]
 16. Une portée vide reste affichée au piano (pas de portée de sol qui disparaît). [œil]
