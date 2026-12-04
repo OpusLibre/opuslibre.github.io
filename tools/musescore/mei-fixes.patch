@@ -1,5 +1,5 @@
 diff --git a/src/importexport/mei/internal/meiexporter.cpp b/src/importexport/mei/internal/meiexporter.cpp
-index a8001b0c..7e5d355e 100644
+index a8001b0c..ed870931 100644
 --- a/src/importexport/mei/internal/meiexporter.cpp
 +++ b/src/importexport/mei/internal/meiexporter.cpp
 @@ -22,7 +22,9 @@
@@ -76,7 +76,7 @@ index a8001b0c..7e5d355e 100644
      for (auto controlEvent : m_tstampControlEventMap) {
          if (controlEvent.first->isFermata()) {
              success = success && this->writeFermata(toFermata(controlEvent.first), controlEvent.second.first,
-@@ -929,6 +899,144 @@ bool MeiExporter::writeMeasure(const Measure* measure, int& measureN, bool& isFi
+@@ -929,6 +899,145 @@ bool MeiExporter::writeMeasure(const Measure* measure, int& measureN, bool& isFi
      return success;
  }
  
@@ -195,7 +195,8 @@ index a8001b0c..7e5d355e 100644
 +
 +void MeiExporter::addTstamp2(pugi::xml_node node, const Spanner* spanner, const Measure* measure)
 +{
-+    if (!(spanner->isHairpin() || spanner->isOttava() || spanner->isPedal() || spanner->isTrill()) || spanner->endCR()
++    if (!(spanner->isHairpin() || spanner->isOttava() || spanner->isPedal() || spanner->isTrill())
++        || (spanner->endElement() && spanner->endElement()->isChordRest())
 +        || node.attribute("tstamp2") || node.attribute("endid")) {
 +        return;
 +    }
