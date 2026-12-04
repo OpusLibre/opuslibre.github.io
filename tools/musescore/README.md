@@ -12,6 +12,7 @@
 - import: an incomplete measure numbered 0 (`metcon="false" n="0"`, a pickup) is not counted, so bar numbers stay right;
 - export: an invisible tuplet is written with `num.visible` and `bracket.visible` false;
 - import: a `dynam` made of words ("dim.", "dolce") without `@label` becomes a text direction.
+- export: an automatic hairpin gets the `@place` of where it is laid out (a hairpin moved above the staff by hand stays above), and an automatic slur gets the `@curvedir` the layout gave it, so other readers draw them on the same side.
 
 The workflow `.github/workflows/musescore.yml` builds it and publishes the AppImage as a release asset.
 Convert from the command line with `-f` (otherwise MuseScore waits for an invisible "open anyway?" dialog

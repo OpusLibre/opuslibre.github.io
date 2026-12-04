@@ -28,7 +28,7 @@ index 2fc33bd9..27d8ce0f 100644
          meiTuplet.SetBracketPlace(libmei::STAFFREL_basic_above);
          meiTuplet.SetNumPlace(libmei::STAFFREL_basic_above);
 diff --git a/src/importexport/mei/internal/meiexporter.cpp b/src/importexport/mei/internal/meiexporter.cpp
-index a8001b0c..82546d12 100644
+index a8001b0c..b54d68c2 100644
 --- a/src/importexport/mei/internal/meiexporter.cpp
 +++ b/src/importexport/mei/internal/meiexporter.cpp
 @@ -22,7 +22,9 @@
@@ -264,7 +264,54 @@ index a8001b0c..82546d12 100644
      } else {
          bool closingBeam = false;
          bool closingTuplet = false;
-@@ -2363,7 +2478,9 @@ void MeiExporter::fillControlEventMap(const std::string& xmlId, const ChordRest*
+@@ -1905,6 +2020,25 @@ bool MeiExporter::writeGliss(const Glissando* gliss, const std::string& startid)
+     return true;
+ }
+ 
++/**
++ * Side of the staff on which a laid-out line actually sits (its first segment), so that
++ * a line moved above the staff by hand keeps that place in the MEI.
++ */
++
++static libmei::data_STAFFREL laidOutPlace(const Spanner* spanner)
++{
++    if (!spanner || spanner->spannerSegments().empty()) {
++        return libmei::STAFFREL_NONE;
++    }
++    const SpannerSegment* segment = spanner->frontSegment();
++    const System* system = segment->system();
++    if (!system || segment->staffIdx() >= system->staves().size() || !segment->staff()) {
++        return libmei::STAFFREL_NONE;
++    }
++    const double middle = segment->y() + segment->ldata()->bbox().center().y() - system->staff(segment->staffIdx())->y();
++    return middle < segment->staff()->staffHeight(spanner->tick()) / 2 ? libmei::STAFFREL_above : libmei::STAFFREL_below;
++}
++
+ /**
+  * Write a hairpin.
+  */
+@@ -1921,6 +2055,9 @@ bool MeiExporter::writeHairpin(const Hairpin* hairpin, const std::string& starti
+ 
+     pugi::xml_node hairpinNode = m_currentNode.append_child();
+     libmei::Hairpin meiHairpin = Convert::hairpinToMEI(hairpin);
++    if (!meiHairpin.HasPlace()) {
++        meiHairpin.SetPlace(laidOutPlace(hairpin));
++    }
+     meiHairpin.SetStartid(startid);
+     meiHairpin.Write(hairpinNode, this->getXmlIdFor(hairpin, 'h'));
+ 
+@@ -2145,6 +2282,10 @@ bool MeiExporter::writeSlur(const Slur* slur, const std::string& startid)
+ 
+     pugi::xml_node slurNode = m_currentNode.append_child();
+     libmei::Slur meiSlur = Convert::slurToMEI(slur);
++    // an automatic slur keeps the side the layout gave it
++    if (!meiSlur.HasCurvedir() && !slur->spannerSegments().empty()) {
++        meiSlur.SetCurvedir(slur->up() ? libmei::curvature_CURVEDIR_above : libmei::curvature_CURVEDIR_below);
++    }
+     meiSlur.SetStartid(startid);
+ 
+     meiSlur.Write(slurNode, this->getXmlIdFor(slur, 's'));
+@@ -2363,7 +2504,9 @@ void MeiExporter::fillControlEventMap(const std::string& xmlId, const ChordRest*
          if (spanner && (spanner->isHairpin() || spanner->isOttava() || spanner->isPedal() || spanner->isSlur() || spanner->isTrill())) {
              if (spanner->startCR() == chordRest) {
                  m_startingControlEventList.push_back(std::make_pair(spanner, "#" + xmlId));
