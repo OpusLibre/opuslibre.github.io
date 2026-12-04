@@ -20,6 +20,7 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import PDFDocument from "pdfkit";
+import { SITE } from "./credit.mjs";
 import sharp from "sharp";
 
 const run = promisify(execFile);
@@ -204,7 +205,7 @@ export async function cover(file, { meta, composer, work, version }) {
   const x0 = cx - (mw + gap + lw) / 2;
   doc.image(path.join(STYLE, "clef.png"), x0, yCap - mh / 2, { fit: [mw, mh], align: "right", valign: "center" });
   doc.fillColor(MUTED).text(label, x0 + mw + gap, yCap - capMid, { characterSpacing: sp, lineBreak: false });
-  center("opuslibre.github.io", yCap + 18, "R", 6.5, "#8a8a8a", 1.2);
+  center(SITE, yCap + 18, "R", 6.5, "#8a8a8a", 1.2);
   doc.end();
   await done;
   await writeFile(file, Buffer.concat(chunks));
@@ -228,7 +229,7 @@ export async function editionPage(file, { credit }) {
   };
   block("Source", credit.source);
   block("Partition libre", `${credit.licence} : ${credit.licenceText.replace(/^Partition libre : /, "")}`);
-  block("Opus Libre", "La musique du domaine public, libre pour tous.\nopuslibre.github.io");
+  block("Opus Libre", `La musique du domaine public, libre pour tous.\n${SITE}`);
   doc.end();
   await done;
   await writeFile(file, Buffer.concat(chunks));
@@ -391,7 +392,7 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
       `olSource = ${lyString(sourceShort)}`,
       `olLicence = ${lyString(`partition libre (${credit.licence})`)}`,
       `olYear = ${lyString(editionYear(meta))}`,
-      `olUrl = ${lyString(`opuslibre.github.io/fr/partitions/${slug}/`)}`,
+      `olUrl = ${lyString(`${SITE}/fr/partitions/${slug}/`)}`,
       `olEmblem = ${lyString(path.join(STYLE, "clef.png"))}`,
       `olCover = ${coverPage ? "##t" : "##f"}`,
       `olMultiPage = ${multiPage ? "##t" : "##f"}`,

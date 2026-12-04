@@ -2,7 +2,7 @@
 
 Bibliothèque de partitions libres : un catalogue statique où la partition MusicXML est la seule source musicale. Le rendu, le MIDI et les fichiers téléchargeables sont générés au build. Architecture de référence : le document « Bibliothèque de partitions — Architecture ».
 
-En ligne : https://opuslibre.github.io/ (dépôt `OpusLibre/opuslibre.github.io`, publié par GitHub Pages)
+En ligne : https://www.opuslibre.fr/ (dépôt public `OpusLibre/opuslibre.github.io`, publié par GitHub Pages ; domaine propre depuis le 04/12/2026)
 
 ## Prototype (novembre 2026)
 

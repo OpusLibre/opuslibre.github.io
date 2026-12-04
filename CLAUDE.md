@@ -5,8 +5,9 @@
 ## Signature de tous les documents (utilisateur, 27/11/2026)
 
 > « il faut que tu signes tous les documents par Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre »
+> « Jai acheté le nom de domaine opuslibre.fr il faut mettre a jour les urls sitemap, etc » · « Avec les www » · « Sans les https dans les documents » (04/12/2026)
 
-- Tout document produit pour Opus Libre porte : **Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre**.
+- Tout document produit pour Opus Libre porte : **Opus Libre - www.opuslibre.fr - CC0 1.0 Partition libre** (domaine opuslibre.fr acheté par l'utilisateur le 04/12/2026, adresse avec www et sans « https:// » dans le texte des documents, à sa demande ; avant : opuslibre.github.io). Le site est publié avec un fichier CNAME `www.opuslibre.fr` (opuslibre.fr redirige vers www) ; toutes les URL absolues (sitemap, canonique, robots, signatures, PDF) viennent de SITE dans scripts/credit.mjs et scripts/pages.mjs.
   - PDF LilyPond : pied de page sur chaque page, `copyright` et `tagline` (`tools/gravure/sign.py`).
   - MusicXML livré : `<identification><rights>`.
   - Site (`scripts/credit.mjs` `signature()`, utilisé par `scripts/build-scores.mjs`) : PDF (cartouche de la page 1 et pied des

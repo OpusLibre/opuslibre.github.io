@@ -3,20 +3,26 @@
  * GitHub Pages output: everything is static, so the generated score files go next to the
  * site (dist/p/<slug>/<key>/) and the root page sends visitors to their language.
  */
-import { cp, readdir, writeFile } from "node:fs/promises";
+import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
-await cp(path.join(root, "build/files/p"), path.join(dist, "p"), { recursive: true });
-const SITE = "https://opuslibre.github.io";
+await rm(path.join(dist, "p"), { recursive: true, force: true });
+// Only the current version of each score (build/files/p also keeps older cached versions).
+const manifest = JSON.parse(await readFile(path.join(root, "src/generated/scores.json"), "utf8"));
+for (const s of Object.values(manifest)) {
+  const rel = s.base.replace(/^\/p\//, "").replace(/\/$/, "");
+  await cp(path.join(root, "build/files/p", rel), path.join(dist, "p", rel), { recursive: true });
+}
+const SITE = "https://www.opuslibre.fr";
 const AVAILABLE = ["fr"];
 await writeFile(
   path.join(dist, "index.html"),
   `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>Opus Libre</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="canonical" href="/fr/">
+<link rel="canonical" href="${SITE}/fr/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">

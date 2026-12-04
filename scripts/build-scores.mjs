@@ -26,7 +26,7 @@ import { credit, musicxmlWithCredit, ascii } from "./credit.mjs";
 import { engravePdf, engraveMuseScorePdf } from "./engrave.mjs";
 const { Midi } = midiPkg;
 
-const PIPELINE_VERSION = "9";
+const PIPELINE_VERSION = "10"; // 10: opuslibre.fr in signatures, covers and footers
 
 /**
  * Known defects tolerated TEMPORARILY on scores that were already online when the strict review came in

@@ -31,7 +31,12 @@ const NAV = [
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="alternate" hreflang="fr" href={Astro.url.pathname} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="alternate" hreflang="fr" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={`${title} — Opus Libre`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Opus Libre" />
     <meta name="google-site-verification" content="tJu637IfPUCQkLPWyK7x0UopwS8lBAml0nxz_b8gbxw" />
   </head>
   <body>

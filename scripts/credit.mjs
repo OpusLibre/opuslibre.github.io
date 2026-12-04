@@ -4,10 +4,11 @@
  * (metadata) and on the score page. Nothing is typed by hand: a new score
  * gets it automatically.
  */
-export const SITE = "opuslibre.github.io";
+export const SITE = "www.opuslibre.fr"; // own domain since 04/12/2026, with www (before: opuslibre.github.io)
 
-/** Signature of every document (user 27/11/2026, CLAUDE.md): « Opus Libre - https://opuslibre.github.io - CC0 1.0 Partition libre ». */
-export const signature = (licenceLabel) => `Opus Libre - https://${SITE} - ${licenceLabel} Partition libre`;
+/** Signature of every document (user 27/11/2026 and 04/12/2026, CLAUDE.md): « Opus Libre - www.opuslibre.fr - CC0 1.0 Partition libre »,
+ *  the address without « https:// » in the printed text (links keep it). */
+export const signature = (licenceLabel) => `Opus Libre - ${SITE} - ${licenceLabel} Partition libre`;
 
 const LICENCES = {
   "CC0-1.0": {
