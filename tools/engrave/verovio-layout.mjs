@@ -35,6 +35,44 @@ export const roundTupletBrackets = svg => svg.replace(/(<g [^>]*class="tupletBra
   open + body.replace(/<polyline ([^>]*?)points="(-?\d+),(-?\d+) (-?\d+),(-?\d+) (-?\d+),(-?\d+) ?"\s*\/>/g,
     (p, attrs, x1, y1, x2, y2, x3, y3) => `<path ${attrs.replace(/stroke-linecap="[^"]*"/, 'stroke-linecap="round"')}d="M${x1} ${y1} Q${x2} ${y2} ${x3} ${y3}" />`) + close);
 
+/**
+ * Slurs from one staff to the other (@staff="1 2"): Verovio puts both ends above the upper staff (or below the lower
+ * one), so a slur that goes down from the right hand to the left hand is drawn as a second arc parallel to the phrase
+ * slur. Redraw it from the head it starts on to the head it ends on, as engravers do (Singer, MuseScore).
+ */
+const SP = 180; // one staff space in Verovio SVG units
+function heads(svg, id) {
+  const i = svg.indexOf(`<g id="${id}" class="`);
+  if (i < 0) return null;
+  // the element's own markup: up to its closing tag at the same depth
+  let depth = 0, j = i;
+  for (const m of svg.slice(i).matchAll(/<g\b[^>]*?(\/?)>|<\/g>/g)) {
+    if (m[0].startsWith("</")) depth--; else if (!m[1]) depth++;
+    if (depth === 0) { j = i + m.index + m[0].length; break; }
+  }
+  const pts = [...svg.slice(i, j).matchAll(/class="notehead">\s*<use [^>]*translate\((-?\d+), (-?\d+)\)/g)].map(m => [Number(m[1]) + 0.55 * SP, Number(m[2])]);
+  return pts.length ? pts : null;
+}
+export function redrawCrossStaffSlurs(svg, slurs) {
+  for (const { id, start, end, dir } of slurs) {
+    const a = heads(svg, start), b = heads(svg, end);
+    if (!a || !b || !new RegExp(`<g id="${id}" class="slur">\\s*<path d="[^"]*"`).test(svg)) continue;
+    const below = dir === "below";
+    const pick = pts => pts.reduce((p, q) => (below ? q[1] > p[1] : q[1] < p[1]) ? q : p);
+    const s0 = pick(a), s1 = pick(b), sign = below ? 1 : -1;
+    const x0 = s0[0], y0 = s0[1] + sign * 0.9 * SP, x1 = s1[0], y1 = s1[1] + sign * 0.9 * SP;
+    const dx = x1 - x0, h = Math.max(1.2 * SP, Math.min(0.12 * dx, 3 * SP));
+    const top = below ? Math.max(y0, y1) : Math.min(y0, y1);
+    const c1 = [x0 + 0.3 * dx, top + sign * h], c2 = [x0 + 0.75 * dx, top + sign * h * 0.9 + (y1 - top) * 0.35];
+    const t = 0.28 * SP; // thickness at the middle
+    const r = v => Math.round(v);
+    const d = `M${r(x0)},${r(y0)} C${r(c1[0])},${r(c1[1])} ${r(c2[0])},${r(c2[1])} ${r(x1)},${r(y1)} ` +
+      `C${r(c2[0])},${r(c2[1] - sign * t)} ${r(c1[0])},${r(c1[1] - sign * t)} ${r(x0)},${r(y0)}`;
+    svg = svg.replace(new RegExp(`(<g id="${id}" class="slur">\\s*<path d=")[^"]*(")`), `$1${d}$2`);
+  }
+  return svg;
+}
+
 /** Line breaks that balance the systems; returns the MEI with <sb/> inserted and a summary. */
 function balance(mei, opts) {
   // 1. Natural width of each bar: everything on one line, nothing justified.
@@ -87,6 +125,9 @@ export function engrave(mei, { options = {}, head } = {}) {
   // Final layout: our line breaks, automatic page breaks, every line justified (the last one too).
   tk.setOptions({ ...opts, breaks: "line", minLastJustification: 0 }); tk.loadData(b.mei);
   const pages = [];
-  for (let p = 1; p <= tk.getPageCount(); p++) pages.push(roundTupletBrackets(tk.renderToSVG(p)));
+  const cross = [...b.mei.matchAll(/<slur\b([^>]*)\/?>/g)].map(m => m[1]).filter(a => /\bstaff="\d+ \d+"/.test(a))
+    .map(a => ({ id: /xml:id="([^"]+)"/.exec(a)?.[1], start: /startid="#([^"]+)"/.exec(a)?.[1], end: /endid="#([^"]+)"/.exec(a)?.[1], dir: /curvedir="([^"]+)"/.exec(a)?.[1] }))
+    .filter(x => x.id && x.start && x.end);
+  for (let p = 1; p <= tk.getPageCount(); p++) pages.push(redrawCrossStaffSlurs(roundTupletBrackets(tk.renderToSVG(p)), cross));
   return { pages, summary: b.summary, width: opts.pageWidth, height: opts.pageHeight };
 }

@@ -35,7 +35,7 @@ function findLilypond() {
   return local.length ? path.join(opt, local[0], "bin/lilypond") : "lilypond";
 }
 
-function tools() {
+export function tools() {
   const lilypond = findLilypond();
   const bin = path.dirname(lilypond);
   const sibling = (name) => (bin !== "." && existsSync(path.join(bin, name)) ? path.join(bin, name) : name);
@@ -157,7 +157,7 @@ function texts(meta, composer, versionLabel) {
   return { work, version, pageVersion };
 }
 
-async function cover(file, { meta, composer, work, version }) {
+export async function cover(file, { meta, composer, work, version }) {
   const doc = new PDFDocument({ size: "A4", margin: 0, info: { Title: `${meta.titre} — ${composer.name} — Opus Libre` } });
   const done = new Promise((resolve) => doc.on("end", resolve));
   const chunks = [];
@@ -210,7 +210,7 @@ async function cover(file, { meta, composer, work, version }) {
   await writeFile(file, Buffer.concat(chunks));
 }
 
-async function editionPage(file, { credit }) {
+export async function editionPage(file, { credit }) {
   const doc = new PDFDocument({ size: "A4", margin: 0 });
   const done = new Promise((resolve) => doc.on("end", resolve));
   const chunks = [];
