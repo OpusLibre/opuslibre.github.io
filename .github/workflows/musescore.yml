@@ -35,7 +35,7 @@ jobs:
       - name: Restore ccache
         uses: actions/cache/restore@v4
         with:
-          path: ${{ github.workspace }}/musescore/.ccache
+          path: ${{ github.workspace }}/.ccache
           key: mscore-ccache-
           restore-keys: mscore-ccache-
 
@@ -71,7 +71,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: ${{ github.workspace }}/musescore/.ccache
+          path: ${{ github.workspace }}/.ccache
           key: mscore-ccache-${{ github.run_id }}
 
       - name: Publish the AppImage
