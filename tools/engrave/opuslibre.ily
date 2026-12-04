@@ -82,8 +82,8 @@
   %% Airier spacing: dense measures get more room, so fewer measures per line.
   \context { \Score \override SpacingSpanner.common-shortest-duration = #(ly:make-moment 1/16) }
   \context { \Score \override BarNumber.font-shape = #'italic \override BarNumber.font-size = #-2 }
-  %% Tuplets: the number alone, no bracket (house style of the old editions).
-  \context { \Voice \override TupletBracket.bracket-visibility = ##f }
+  %% Tuplets: one convention everywhere — the number with a rounded bracket (user, 04/12/2026; as in the old editions).
+  \context { \Voice \override TupletBracket.bracket-visibility = ##t \override TupletBracket.tuplet-slur = ##t }
   %% Solo pieces: no instrument name in front of the staves.
   \context { \Staff \remove Instrument_name_engraver }
   \context { \PianoStaff \remove Instrument_name_engraver }

@@ -7,6 +7,14 @@ const [inp, outPrefix, opts] = process.argv.slice(2);
 const base = { pageWidth: 2100, pageHeight: 2970, pageMarginLeft: 110, pageMarginRight: 110, pageMarginTop: 100, pageMarginBottom: 100,
   scale: 45, breaks: "auto", footer: "none", header: "auto", ...(opts ? JSON.parse(opts) : {}) };
 let mei = fs.readFileSync(inp, "utf8");
+// House style for tuplets: one convention everywhere — every visible tuplet number has its bracket,
+// and brackets are drawn rounded (see roundTupletBrackets).
+mei = mei.replace(/<tuplet\b([^>]*)>/g, (t, a) => /num\.visible="false"/.test(a) ? t
+  : `<tuplet${a.replace(/\s*bracket\.visible="[^"]*"/, "")} bracket.visible="true">`);
+// Rounded tuplet brackets: each half-bracket (hook, corner, inner end) becomes a curve through the corner.
+const roundTupletBrackets = svg => svg.replace(/(<g [^>]*class="tupletBracket"[^>]*>)([\s\S]*?)(<\/g>)/g, (all, open, body, close) =>
+  open + body.replace(/<polyline ([^>]*?)points="(-?\d+),(-?\d+) (-?\d+),(-?\d+) (-?\d+),(-?\d+) ?"\s*\/>/g,
+    (p, attrs, x1, y1, x2, y2, x3, y3) => `<path ${attrs.replace(/stroke-linecap="[^"]*"/, 'stroke-linecap="round"')}d="M${x1} ${y1} Q${x2} ${y2} ${x3} ${y3}" />`) + close);
 
 // 1. Natural width of each bar: everything on one line, nothing justified.
 tk.setOptions({ ...base, breaks: "none" }); tk.loadData(mei);
@@ -53,5 +61,5 @@ console.log("systèmes :", systems.map(s => s.length).join(","), "→", counts.j
 // 4. Final layout: our line breaks, automatic page breaks, every line justified (the last one too).
 tk.setOptions({ ...base, breaks: "line", minLastJustification: 0 }); tk.loadData(mei);
 const n = tk.getPageCount();
-for (let p = 1; p <= n; p++) await sharp(Buffer.from(tk.renderToSVG(p)), { density: 110 }).flatten({ background: "#fff" }).png().toFile(`${outPrefix}-${p}.png`);
+for (let p = 1; p <= n; p++) await sharp(Buffer.from(roundTupletBrackets(tk.renderToSVG(p))), { density: 110 }).flatten({ background: "#fff" }).png().toFile(`${outPrefix}-${p}.png`);
 console.log("pages", n);

@@ -117,6 +117,23 @@ function hiddenRestsAsSpace(musicxml) {
   });
 }
 
+/**
+ * One tuplet convention everywhere (user, 04/12/2026): every visible tuplet has its number and a bracket
+ * (drawn rounded by opuslibre.ily); a tuplet the source hides (<notations print-object="no">) shows neither.
+ */
+function tupletConvention(musicxml) {
+  return musicxml.replace(/<notations\b([^>]*)>([\s\S]*?)<\/notations>/g, (all, attrs, body) => {
+    if (!/<tuplet\b[^>]*type="start"/.test(body)) return all;
+    const hidden = /print-object="no"/.test(attrs);
+    const tuplet = body.replace(/<tuplet\b([^>]*?)(\/?)>/g, (t, a, close) => {
+      if (!/type="start"/.test(a)) return t;
+      const clean = a.replace(/\s*(bracket|show-number)="[^"]*"/g, "");
+      return `<tuplet${clean} bracket="${hidden ? "no" : "yes"}"${hidden ? ' show-number="none"' : ""}${close}>`;
+    });
+    return `<notations${attrs}>${tuplet}</notations>`;
+  });
+}
+
 function versesMarkup(blocks) {
   if (blocks.length === 0) return "";
   const column = (text) => `\\column { ${text.trim().split(/\n\s*\n/).map((stanza) =>
@@ -347,7 +364,7 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
   const t = tools();
   const dir = await mkdtemp(path.join(tmpdir(), "opuslibre-engrave-"));
   try {
-    const verses = extractVerses(hiddenRestsAsSpace(musicxml));
+    const verses = extractVerses(tupletConvention(hiddenRestsAsSpace(musicxml)));
     await writeFile(path.join(dir, "score.musicxml"), verses.musicxml);
     // Keep the source's beams when it has some (cross-staff passages); otherwise LilyPond beams by itself.
     const beaming = /<beam\b/.test(verses.musicxml) ? [] : ["--no-beaming"];

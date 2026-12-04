@@ -20,7 +20,7 @@ Chaque point dit **comment on le vérifie** : [auto] = contrôlé par le build (
 7. Deux voix sur une portée : la voix haute a les hampes en haut, la voix basse en bas, pour toute la pièce. Pas de changement de direction en cours de phrase. [auto] (direction fixée) + [œil]
 8. Les silences d'une voix secondaire vide sont cachés ; ceux qui ont un sens musical restent visibles et sont décalés pour ne pas heurter l'autre voix. [œil]
 9. Une pause de mesure entière se dessine comme une pause (sous la 4e ligne), centrée, quelle que soit la métrique. [œil]
-10. Les n-olets portent leur chiffre ; le crochet seulement si les notes ne sont pas ligaturées ensemble. [œil]
+10. N-olets : une seule convention dans toute la partition et tout le catalogue — le chiffre avec un crochet arrondi, sur chaque n-olet visible ; ceux que l'original cache restent cachés (utilisateur, 04/12/2026). LilyPond : `tuplet-slur` ; Verovio : crochets arrondis au rendu ; MuseScore ne sait pas arrondir (Brahms original : exception jusqu'à son passage au MEI). [auto] + [œil]
 
 ## 3. Mise en page
 
