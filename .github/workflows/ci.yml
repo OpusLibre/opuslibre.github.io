@@ -35,21 +35,33 @@ jobs:
       # Responsive and behaviour checks (390, 768, 1440 px) on the built site; a failure blocks the deployment.
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
+          name: site
           path: dist
-  # main only: publishes dist/ to GitHub Pages (https://opuslibre.github.io/).
+          include-hidden-files: true
+  # main only: the finished site (dist/) replaces the content of the public repo OpusLibre/opuslibre.github.io,
+  # served by GitHub Pages from its main branch. Only the site goes public: one commit, no workshop history.
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: deploy-public-site
+      cancel-in-progress: false
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: Publish to opuslibre.github.io
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          cd site && touch .nojekyll
+          git init -q -b main && git add -A
+          git -c user.name="Opus Libre" -c user.email="opuslibre@users.noreply.github.com" commit -q -m "Site Opus Libre"
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes" git push -q --force git@github.com:OpusLibre/opuslibre.github.io.git main
