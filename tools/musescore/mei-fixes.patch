@@ -1,3 +1,19 @@
+diff --git a/src/importexport/mei/internal/meiconverter.cpp b/src/importexport/mei/internal/meiconverter.cpp
+index 2fc33bd9..de513008 100644
+--- a/src/importexport/mei/internal/meiconverter.cpp
++++ b/src/importexport/mei/internal/meiconverter.cpp
+@@ -2213,8 +2213,9 @@ Convert::MeasureStruct Convert::measureFromMEI(const libmei::Measure& meiMeasure
+     warning = false;
+     MeasureStruct measureSt;
+ 
+-    // for now only rely on the presence of @n
+-    measureSt.irregular = (!meiMeasure.HasN());
++    // A measure without @n is not counted; neither is an incomplete measure numbered 0 (a pickup, as other encoders write it)
++    measureSt.irregular = (!meiMeasure.HasN())
++                          || (meiMeasure.GetMetcon() == libmei::BOOLEAN_false && meiMeasure.GetN() == "0");
+ 
+     if (meiMeasure.HasN() && std::isdigit(meiMeasure.GetN().at(0))) {
+         measureSt.n = std::stoi(meiMeasure.GetN());
 diff --git a/src/importexport/mei/internal/meiexporter.cpp b/src/importexport/mei/internal/meiexporter.cpp
 index a8001b0c..9eb4677a 100644
 --- a/src/importexport/mei/internal/meiexporter.cpp
