@@ -1,5 +1,5 @@
 diff --git a/src/importexport/mei/internal/meiconverter.cpp b/src/importexport/mei/internal/meiconverter.cpp
-index 2fc33bd9..de513008 100644
+index 2fc33bd9..27d8ce0f 100644
 --- a/src/importexport/mei/internal/meiconverter.cpp
 +++ b/src/importexport/mei/internal/meiconverter.cpp
 @@ -2213,8 +2213,9 @@ Convert::MeasureStruct Convert::measureFromMEI(const libmei::Measure& meiMeasure
@@ -14,6 +14,19 @@ index 2fc33bd9..de513008 100644
  
      if (meiMeasure.HasN() && std::isdigit(meiMeasure.GetN().at(0))) {
          measureSt.n = std::stoi(meiMeasure.GetN());
+@@ -3654,6 +3655,12 @@ libmei::Tuplet Convert::tupletToMEI(const engraving::Tuplet* tuplet)
+         meiTuplet.SetBracketVisible(libmei::BOOLEAN_true);
+     }
+ 
++    // An invisible tuplet shows neither number nor bracket
++    if (!tuplet->visible()) {
++        meiTuplet.SetNumVisible(libmei::BOOLEAN_false);
++        meiTuplet.SetBracketVisible(libmei::BOOLEAN_false);
++    }
++
+     if (tuplet->direction() == engraving::DirectionV::UP) {
+         meiTuplet.SetBracketPlace(libmei::STAFFREL_basic_above);
+         meiTuplet.SetNumPlace(libmei::STAFFREL_basic_above);
 diff --git a/src/importexport/mei/internal/meiexporter.cpp b/src/importexport/mei/internal/meiexporter.cpp
 index a8001b0c..9eb4677a 100644
 --- a/src/importexport/mei/internal/meiexporter.cpp

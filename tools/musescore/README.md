@@ -9,6 +9,7 @@
 - export/import: an invisible measure rest (empty second voice) is an `mSpace`, not a visible `mRest`;
 - export: annotations between two chords (MuseScore TimeTick segments) are exported too;
 - import: an incomplete measure numbered 0 (`metcon="false" n="0"`, a pickup) is not counted, so bar numbers stay right;
+- export: an invisible tuplet is written with `num.visible` and `bracket.visible` false;
 - import: a `dynam` made of words ("dim.", "dolce") without `@label` becomes a text direction.
 
 The workflow `.github/workflows/musescore.yml` builds it and publishes the AppImage as a release asset.
