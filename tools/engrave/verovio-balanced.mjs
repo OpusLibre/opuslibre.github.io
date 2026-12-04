@@ -19,7 +19,7 @@ const roundTupletBrackets = svg => svg.replace(/(<g [^>]*class="tupletBracket"[^
 // 1. Natural width of each bar: everything on one line, nothing justified.
 tk.setOptions({ ...base, breaks: "none" }); tk.loadData(mei);
 const width = new Map();
-for (const m of tk.renderToSVG(1).matchAll(/<g id="([^"]+)" class="measure[^"]*">\s*<g [^>]*class="staff">\s*<path d="M(-?\d+) \d+ L(-?\d+) \d+/g))
+for (const m of tk.renderToSVG(1).matchAll(/<g id="([^"]+)" class="measure[^"]*">(?:(?!class="measure)[\s\S])*?<g [^>]*class="staff">\s*<path d="M(-?\d+) \d+ L(-?\d+) \d+/g))
   width.set(m[1], Number(m[3]) - Number(m[2]));
 
 // 2. Verovio's own line breaking tells how many bars fit on a line.
