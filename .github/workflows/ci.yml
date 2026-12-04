@@ -36,15 +36,33 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository != 'OpusLibre/opuslibre.github.io'
         with:
           name: site
           path: dist
           include-hidden-files: true
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository == 'OpusLibre/opuslibre.github.io'
+        with:
+          path: dist
+  # Until the split is finished, the public repo still holds the sources: it deploys its own build to Pages.
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository == 'OpusLibre/opuslibre.github.io'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
   # main only: the finished site (dist/) replaces the content of the public repo OpusLibre/opuslibre.github.io,
   # served by GitHub Pages from its main branch. Only the site goes public: one commit, no workshop history.
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository != 'OpusLibre/opuslibre.github.io'
     needs: build
     runs-on: ubuntu-latest
     concurrency:
