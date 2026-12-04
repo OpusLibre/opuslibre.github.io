@@ -1,0 +1,85 @@
+# Builds MuseScore 4.7.7 with Opus Libre's MEI fixes (tools/musescore/*.patch) and publishes the
+# AppImage as a release asset (tag musescore-<version>-ol<N>), used by the score build (ci.yml).
+name: MuseScore (MEI fixes)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/musescore/**"
+      - ".github/workflows/musescore.yml"
+
+permissions:
+  contents: write
+
+env:
+  MUSESCORE_TAG: v4.7.7
+  RELEASE_TAG: musescore-4.7.7-ol1
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: opuslibre
+
+      - name: Get MuseScore sources and apply the patches
+        run: |
+          git clone --depth 1 --branch "$MUSESCORE_TAG" https://github.com/musescore/MuseScore.git musescore
+          cd musescore
+          for p in ../opuslibre/tools/musescore/*.patch; do git apply --verbose "$p"; done
+
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/musescore/.ccache
+          key: mscore-ccache-
+          restore-keys: mscore-ccache-
+
+      - name: Setup ccache
+        working-directory: musescore
+        run: |
+          sudo apt-get update && sudo apt-get install -y ccache
+          bash ./buildscripts/ci/tools/setup_ccache_config.sh
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.10.2
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: "qt5compat qtnetworkauth qtshadertools qtwebsockets"
+          cache: true
+
+      - name: Setup environment
+        working-directory: musescore
+        run: bash ./buildscripts/ci/linux/setup.sh --arch x86_64 --build-pipewire
+
+      - name: Build
+        working-directory: musescore
+        run: bash ./buildscripts/ci/linux/build.sh -n 1 --build_mode stable --arch x86_64 --build-pipewire
+
+      - name: Package
+        working-directory: musescore
+        run: bash ./buildscripts/ci/linux/package.sh --build_mode stable --arch x86_64 --build-pipewire
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/musescore/.ccache
+          key: mscore-ccache-${{ github.run_id }}
+
+      - name: Publish the AppImage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: opuslibre
+        run: |
+          app=$(ls ../musescore/build.artifacts/*.AppImage | head -1)
+          cp "$app" ../MuseScore-OpusLibre-x86_64.AppImage
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "MuseScore 4.7.7 + MEI fixes" --notes "MuseScore $MUSESCORE_TAG with tools/musescore/*.patch (GPL-3.0, sources: https://github.com/musescore/MuseScore)."
+          gh release upload "$RELEASE_TAG" ../MuseScore-OpusLibre-x86_64.AppImage --clobber

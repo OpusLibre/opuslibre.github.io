@@ -1,0 +1,13 @@
+# MuseScore with MEI fixes
+
+`mei-fixes.patch` applies to MuseScore 4.7.7 (GPL-3.0). It makes the MEI round trip lossless for our scores:
+
+- export: control events that do not start on a note of their own voice (a dynamic under a held note,
+  a hairpin starting between two notes) are written with `@staff` + `@tstamp` (and `@tstamp2`) instead of being dropped;
+- import: `@startid` / `@endid` pointing to a note inside a chord (as Verovio writes them) resolve to that chord;
+- import: a `staffGrp` with an `instrDef` but no `label` (an unnamed piano) is one part, not one part per staff;
+- import: a `dynam` made of words ("dim.", "dolce") without `@label` becomes a text direction.
+
+The workflow `.github/workflows/musescore.yml` builds it and publishes the AppImage as a release asset.
+Convert from the command line with `-f` (otherwise MuseScore waits for an invisible "open anyway?" dialog
+when an MEI file has warnings).
