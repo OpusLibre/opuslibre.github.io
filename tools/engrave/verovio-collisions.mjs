@@ -19,6 +19,7 @@ const SPEC = {
   boxes: {
     head: "g.notehead use", stem: "g.stem > path", accid: "g.accid", dots: "g.dots", rest: "g.rest",
     artic: "g.artic", flag: "g.flag", text: "g.dir, g.dynam, g.tempo, g.fing, g.harm", tnum: "g.tupletNum",
+    bar: "g.barLine > path", clef: "g.clef", keysig: "g.keySig",
   },
   lines: {
     slur: "g.slur > path", tie: "g.tie > path", hairpin: "g.hairpin > polyline", beam: "g.beam > polygon",
@@ -31,6 +32,27 @@ function pass({ SPEC, ends, fix, cross }) {
   const PAD = 0.6;
   const inside = (p, b) => p[0] > b.x0 + PAD && p[0] < b.x1 - PAD && p[1] > b.y0 + PAD && p[1] < b.y1 - PAD;
   const overlap = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > PAD && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > PAD;
+  // a segment against a box (thin boxes such as stems keep at least a third of their width): Liang–Barsky clipping
+  const CLR = 0.6; // minimum white space between a line and a mark (check resolution ≈ 9 px per staff space)
+  const segBox = (p, q, b) => {
+    const px = -CLR, py = -CLR;
+    const x0 = b.x0 + px, x1 = b.x1 - px, y0 = b.y0 + py, y1 = b.y1 - py;
+    let t0 = 0, t1 = 1; const dx = q[0] - p[0], dy = q[1] - p[1];
+    for (const [pp, qq] of [[-dx, p[0] - x0], [dx, x1 - p[0]], [-dy, p[1] - y0], [dy, y1 - p[1]]]) {
+      if (pp === 0) { if (qq < 0) return null; continue; }
+      const r = qq / pp; if (pp < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    const t = (t0 + t1) / 2; return [p[0] + t * dx, p[1] + t * dy];
+  };
+  const polyBox = (pts, b) => { for (let i = 0; i + 1 < pts.length; i++) { const h = segBox(pts[i], pts[i + 1], b); if (h) return h; } return null; };
+  // two segments crossing or closer than tol
+  const segSeg = (a, b, c, d, tol) => {
+    const cr = (o, u, v) => (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]);
+    const d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d);
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+    const ps = (p, u, v) => { const dx = v[0] - u[0], dy = v[1] - u[1], L2 = dx * dx + dy * dy || 1; let t = ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - u[0] - t * dx, p[1] - u[1] - t * dy); };
+    return Math.min(ps(a, c, d), ps(b, c, d), ps(c, a, b), ps(d, a, b)) < tol;
+  };
   const measureOf = el => el.closest("g.measure")?.id ?? null;
   const owners = el => { const ids = []; for (let e = el; e && e.tagName !== "svg"; e = e.parentElement)
     if (e.id && /\b(note|chord|rest|mRest|beam|slur|tie|hairpin|octave|tupletBracket|tupletNum|tuplet|dir|dynam|tempo|fing)\b/.test(e.getAttribute("class") ?? "")) ids.push(e.id); return ids; };
@@ -76,35 +98,90 @@ function pass({ SPEC, ends, fix, cross }) {
     }
 
   const found = [];
+  for (const L of lines) {
+    // a tie split over two systems: the first half is drawn in a « spanning » group, the second in a group without id
+    const g = L.el.parentElement;
+    if (L.kind !== "tie" || !(/\bspanning\b/.test(g?.getAttribute("class") ?? "") || !g?.id)) continue;
+    const xs = L.pts.map(p => p[0]); const w = Math.max(...xs) - Math.min(...xs);
+    if (w < 13) found.push({ type: "stub", l: L, at: [Math.min(...xs), Math.min(...L.pts.map(p => p[1])), Math.max(...xs), Math.max(...L.pts.map(p => p[1]))] });
+  }
   // 1. boxes against boxes: texts against everything; accidentals, articulations, dots against foreign marks
   for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
     const A = boxes[a], B = boxes[b], kinds = [A.kind, B.kind];
     const textual = kinds.includes("text") || kinds.includes("tnum");
-    if (!textual && !kinds.some(k => k === "artic" || k === "dots" || k === "accid")) continue;
-    if (A.owners.some(o => B.owners.includes(o))) continue; // parts of one note, chord, beam group or text
+    const heads2 = A.kind === "head" && B.kind === "head";
+    if (!textual && !heads2 && !kinds.some(k => k === "artic" || k === "dots" || k === "accid" || k === "rest")) continue;
+    if (kinds.includes("rest") && kinds.includes("dots") && A.owners[0] === B.owners[0]) continue;
+    // parts of one note or text; inside a chord, heads and accidentals of different notes still count
+    // parts of one note do not collide, except a staccato dot or an accent sitting on its own head
+    if (A.owners[0] && A.owners[0] === B.owners[0] && !(kinds.includes("artic") && kinds.includes("head"))) continue;
+    const chordish = kinds.every(k => k === "head" || k === "accid");
+    if (!chordish && A.owners.some(o => B.owners.includes(o))) continue; // parts of one chord, beam group or text
+    if (kinds.includes("stem") && !kinds.some(k => k === "rest" || k === "accid" || k === "text" || k === "tnum")) continue;
     // the same sign drawn twice at the same place (a head shared by two voices, each with its accidental) is one sign
-    if (A.kind === B.kind) { const ix = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0), iy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
+    const glyph = b => b.el.getAttribute("href") ?? b.el.getAttribute("xlink:href") ?? b.el.querySelector?.("use")?.getAttribute("xlink:href") ?? "";
+    if (A.kind === B.kind && glyph(A) === glyph(B)) { const ix = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0), iy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
       if (ix > 0 && iy > 0 && ix * iy > 0.8 * Math.max((A.x1 - A.x0) * (A.y1 - A.y0), (B.x1 - B.x0) * (B.y1 - B.y0))) continue; }
     if (kinds.includes("tnum") && kinds.some(k => k === "head" || k === "stem" || k === "flag") && !kinds.includes("text")) {
       // a tuplet number against the notes of its own group is the engraver's choice; against others, a collision
     }
-    if (overlap(A, B)) found.push({ type: "box", a: A, b: B, at: [Math.max(A.x0, B.x0), Math.max(A.y0, B.y0), Math.min(A.x1, B.x1), Math.min(A.y1, B.y1)] });
+    // two heads: the boxes of neighbouring heads (seconds, stacked notes) meet along an edge; ink overlaps only beyond 2 px
+    if (heads2 && !(Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0) > 2 && Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0) > 2)) continue;
+    const touching = (textual || kinds.includes("accid") || kinds.includes("rest") || kinds.includes("artic"))
+      && Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0) > -0.3 && Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0) > -0.3;
+    if (overlap(A, B) || touching) found.push({ type: "box", a: A, b: B, at: [Math.max(A.x0, B.x0), Math.max(A.y0, B.y0), Math.min(A.x1, B.x1), Math.min(A.y1, B.y1)] });
   }
   // 2. outlines against boxes
   for (const L of lines) {
     const own = new Set(ends[L.owners[0]] ?? []);
+    for (const id of [...own]) { const ch = document.getElementById(id)?.closest("g.chord"); if (ch) own.add(ch.id); }
     for (const B of boxes) {
+      if (B.kind === "bar") continue; // slurs, ties, hairpins and beams cross barlines by design
       if (L.kind === "beam" && (B.kind === "stem" || B.kind === "flag")) continue;
       if (L.kind === "beam" && B.owners.includes(L.owners[0])) continue; // its own notes
       if (L.kind === "beam" && B.kind === "head" && boxes.some(H => H !== B && H.kind === "head" && H.owners.includes(L.owners[0])
         && Math.abs(H.x0 - B.x0) < 14 && Math.abs(H.y0 - B.y0) < 3)) continue; // a head shared with a note of the beam
       if (L.kind === "beam" && B.kind === "tnum" && B.owners.some(o => L.owners.includes(o))) continue;
-      if ((L.kind === "slur" || L.kind === "tie") && B.owners.some(o => own.has(o))) continue;
-      if ((L.kind === "slur" || L.kind === "tie") && B.kind === "stem") continue; // slur ends sit at stems by design
+      // a slur or tie sits on the heads and stems of its own end notes; their accidentals, dots and articulations still count
+      if ((L.kind === "slur" || L.kind === "tie") && B.owners.some(o => own.has(o)) && (B.kind === "head" || B.kind === "stem")) continue;
       if (L.kind === "bracket" && B.owners.some(o => L.owners.includes(o))) continue;
-      const hit = L.pts.find(p => inside(p, B));
+      if (L.kind === "beam" && B.kind === "stem") continue;
+      const hit = polyBox(L.pts, B);
+      // a slur leaving a note in the same column as another voice's note crosses that note's stem at its very start:
+      // accepted within one staff space of the end (engraver's practice in piano writing)
+      if (hit && (L.kind === "slur" || L.kind === "tie") && B.kind === "stem") {
+        const e = [L.pts[0], L.pts[Math.floor(L.pts.length / 2)]];
+        if (e.some(p => Math.abs(p[0] - (B.x0 + B.x1) / 2) < 8 && Math.hypot(p[0] - hit[0], p[1] - hit[1]) < 10)) continue;
+      }
       if (hit) found.push({ type: "line", l: L, b: B, hit, at: [B.x0, B.y0, B.x1, B.y1] });
     }
+  }
+
+  // 3. outlines against outlines: slur, tie, hairpin, beam, bracket, octave crossing or touching another one
+  const TOL = 1.2; // ~0.13 staff space: closer than this, two lines read as touching
+  const segsOf = L => { if (L._segs) return L._segs; const out = []; for (let i = 0; i + 1 < L.pts.length; i++) { const a = L.pts[i], b = L.pts[i + 1];
+    out.push([a, b, Math.min(a[0], b[0]) - TOL, Math.min(a[1], b[1]) - TOL, Math.max(a[0], b[0]) + TOL, Math.max(a[1], b[1]) + TOL]); } return (L._segs = out); };
+  for (const L of lines) { const xs = L.pts.map(p => p[0]), ys = L.pts.map(p => p[1]); L.bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+  const beamHas = (L, ids) => { const g = L.el.closest("g.beam"); return !!g && ids.some(id => id && g.querySelector(`[id="${id}"]`)); };
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const A = lines[i], B = lines[j];
+    if (A.el === B.el || A.el.parentElement === B.el.parentElement) continue; // parts of one sign (octave line and its hook)
+    if (A.bb[2] < B.bb[0] - TOL || B.bb[2] < A.bb[0] - TOL || A.bb[3] < B.bb[1] - TOL || B.bb[3] < A.bb[1] - TOL) continue;
+    if (A.kind === "beam" && B.kind === "beam" && A.el.closest("g.beam") === B.el.closest("g.beam")) continue; // beams of one group
+    if (A.kind === "beam" && B.kind === "beam" && (A.el.closest("g.beam")?.contains(B.el) || B.el.closest("g.beam")?.contains(A.el))) continue;
+    if (A.owners[0] && A.owners[0] === B.owners[0]) continue;
+    // a slur or tie ending on a beamed note meets that beam only at its end
+    const endsTouch = (S, Bm) => (S.kind === "slur" || S.kind === "tie") && Bm.kind === "beam" && beamHas(Bm, ends[S.owners[0]] ?? []);
+    let hit = null;
+    const sa = segsOf(A), sb = segsOf(B);
+    for (const a of sa) { if (a[4] < B.bb[0] || a[2] > B.bb[2] || a[5] < B.bb[1] || a[3] > B.bb[3]) continue;
+      for (const b of sb) { if (a[4] < b[2] || b[4] < a[2] || a[5] < b[3] || b[5] < a[3]) continue;
+        if (segSeg(a[0], a[1], b[0], b[1], TOL)) { hit = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]; break; } }
+      if (hit) break; }
+    if (!hit) continue;
+    // a slur leaving its note for the other staff crosses that note's own beam (Singer, Brahms 3/I m. 163): allowed
+    if (endsTouch(A, B) || endsTouch(B, A)) continue;
+    found.push({ type: "lines", l: A, m: B, hit, at: [hit[0] - 3, hit[1] - 3, hit[0] + 3, hit[1] + 3] });
   }
 
   let moved = false;
@@ -130,6 +207,8 @@ function pass({ SPEC, ends, fix, cross }) {
     // between the staves) — testing the whole outline against every box of the page.
     const placeSlur = (L, ownIds) => {
       const el = L.el; if (done.has(el)) return false; done.add(el);
+      const dbg = (SPEC.debug ?? []).includes(L.owners[0]);
+      if (dbg) console.log("DBG placeSlur", L.owners[0], el.getAttribute("d"));
       const nums = el.getAttribute("d").match(/-?\d+(\.\d+)?/g)?.map(Number); if (!nums || nums.length !== 14) return false;
       const [x0, y0, a1, b1, a2, b2, x1, y1, c1, e1, c2, e2] = nums;
       const m = el.getScreenCTM(), svg = el.ownerSVGElement;
@@ -139,11 +218,33 @@ function pass({ SPEC, ends, fix, cross }) {
       const samples = (...P4) => { const q = P4.map(p2 => scr(...p2)); let len = 0; for (let i = 1; i < 4; i++) len += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); return Math.max(160, Math.ceil(len)); };
       const pts0 = [scr(x0, y0), scr(x1, y1), scr(a1, b1), scr(a2, b2)], pad = 8 * 180 * m.a;
       const bx = [Math.min(...pts0.map(p2 => p2[0])) - pad, Math.min(...pts0.map(p2 => p2[1])) - pad, Math.max(...pts0.map(p2 => p2[0])) + pad, Math.max(...pts0.map(p2 => p2[1])) + pad];
-      const obstacles = boxes.filter(B => !B.owners.some(o => ownIds.has(o)) && B.kind !== "stem"
+      for (const id of [...ownIds]) { const ch = document.getElementById(id)?.closest("g.chord"); if (ch) ownIds.add(ch.id); }
+      const obstacles = boxes.filter(B => !(B.owners.some(o => ownIds.has(o)) && (B.kind === "head" || B.kind === "stem" || B.kind === "flag"))
+        && !B.owners.includes(L.owners[0])
         && B.x1 > bx[0] && B.x0 < bx[2] && B.y1 > bx[1] && B.y0 < bx[3]);
+      // other outlines nearby (slurs, ties, hairpins, beams…): a pixel grid, one pixel wider on each side
+      const occ = new Set();
+      const endIds = [...ownIds];
+      const ownBeam = O => O.kind === "beam" && endIds.some(id => id && O.el.closest("g.beam")?.querySelector(`[id="${id}"]`));
+      for (const O of lines) {
+        if (O.el === el || (O.owners[0] && O.owners[0] === L.owners[0]) || !O.bb || ownBeam(O)) continue;
+        if (O.bb[2] < bx[0] || O.bb[0] > bx[2] || O.bb[3] < bx[1] || O.bb[1] > bx[3]) continue;
+        for (let i = 0; i + 1 < O.pts.length; i++) { const a = O.pts[i], b = O.pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2));
+          for (let k = 0; k <= n; k++) { const x = Math.round(a[0] + (b[0] - a[0]) * k / n), y = Math.round(a[1] + (b[1] - a[1]) * k / n);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) occ.add((x + dx) * 100000 + (y + dy)); } }
+      }
+      const endPts = [scr(x0, y0), scr(x1, y1)];
+      const inside = (pt, B) => { const px = Math.min(PAD, (B.x1 - B.x0) / 3), py = Math.min(PAD, (B.y1 - B.y0) / 3);
+        return pt[0] > B.x0 + px && pt[0] < B.x1 - px && pt[1] > B.y0 + py && pt[1] < B.y1 - py; };
+      let prev = null; // the previous sample: thin marks (stems) are tested against the segment between two samples
+      const blocked = pt => {
+        const seg = prev; prev = pt;
+        if (obstacles.some(B => inside(pt, B) || (seg && segBox(seg, pt, B)))) return true;
+        return occ.has(Math.round(pt[0]) * 100000 + Math.round(pt[1])) && !endPts.some(e => Math.hypot(e[0] - pt[0], e[1] - pt[1]) < 9);
+      };
       const clean = (Y0, Y1, D) => {
         const P = [[x0, Y0], [a1, b1 + D], [a2, b2 + D], [x1, Y1]], Q = [[x1, Y1], [c1, e1 + D], [c2, e2 + D], [x0, Y0]];
-        for (const [A, B2, C, E] of [P, Q]) { const n = samples(A, B2, C, E); for (let i = 0; i <= n; i++) { const pt = scr(...bez(A, B2, C, E, i / n)); if (obstacles.some(B => inside(pt, B))) return false; } }
+        for (const [A, B2, C, E] of [P, Q]) { const n = samples(A, B2, C, E); prev = null; for (let i = 0; i <= n; i++) { const pt = scr(...bez(A, B2, C, E, i / n)); if (blocked(pt)) return false; } }
         return true;
       };
       const up = (b1 + b2) / 2 < (y0 + y1) / 2 ? -1 : 1, sp = 180, cands = [];
@@ -168,20 +269,44 @@ function pass({ SPEC, ends, fix, cross }) {
         const Y0 = y0 + side * e0 * sp, Y1 = y1 + side * e1v * sp, D = side * dd * sp;
         const P = [[X0, Y0], [ax1, B1 + D], [ax2, B2 + D], [X1, Y1]], Q = [[X1, Y1], [cx1, E1 + D], [cx2, E2 + D], [X0, Y0]];
         let ok = true;
-        for (const [A, Bb, C, E] of [P, Q]) { const n = samples(A, Bb, C, E); for (let i = 0; i <= n && ok; i++) { const pt = scr(...bez(A, Bb, C, E, i / n)); if (obstacles.some(B => inside(pt, B))) ok = false; } }
+        for (const [A, Bb, C, E] of [P, Q]) { const n = samples(A, Bb, C, E); prev = null; for (let i = 0; i <= n && ok; i++) { const pt = scr(...bez(A, Bb, C, E, i / n)); if (blocked(pt)) ok = false; } }
         if (!ok) continue;
         const r = Math.round;
         el.setAttribute("d", `M${r(X0)},${r(Y0)} C${r(ax1)},${r(B1 + D)} ${r(ax2)},${r(B2 + D)} ${r(X1)},${r(Y1)} C${r(cx1)},${r(E1 + D)} ${r(cx2)},${r(E2 + D)} ${r(X0)},${r(Y0)}`);
         return true;
       }
+      // free shapes, for steep slurs between the staves: each control point at its own height above or below the line
+      // joining the ends (one half can rise while the other dips), ends moved up or down by up to 3 staff spaces
+      const thk = ((e2 - b1) + (e1 - b2)) / 2;
+      const free = [];
+      for (const [f1, f2] of [[0.2, 0.65], [0.2, 0.8], [0.35, 0.65], [0.35, 0.8], [0.1, 0.5], [0.5, 0.9]])
+        for (let h1 = -8; h1 <= 8; h1++) for (let h2 = -8; h2 <= 8; h2++) for (const e0v of [0, -1, 1, -2, 2, -3, 3]) for (const e1v of [0, -1, 1, -2, 2, -3, 3])
+          free.push([f1, f2, h1, h2, e0v, e1v, Math.abs(h1) + Math.abs(h2) + 1.5 * (Math.abs(e0v) + Math.abs(e1v)) + Math.abs(h1 - h2) * 0.3]);
+      free.sort((a, b) => a[6] - b[6]);
+      for (const [f1, f2, h1, h2, e0v, e1v] of free) {
+        const Y0 = y0 + e0v * sp, Y1 = y1 + e1v * sp;
+        const X1c = x0 + f1 * (x1 - x0), X2c = x0 + f2 * (x1 - x0);
+        const Yc1 = Y0 + f1 * (Y1 - Y0) + h1 * sp, Yc2 = Y0 + f2 * (Y1 - Y0) + h2 * sp;
+        const P = [[x0, Y0], [X1c, Yc1], [X2c, Yc2], [x1, Y1]], Q = [[x1, Y1], [X2c, Yc2 + thk], [X1c, Yc1 + thk], [x0, Y0]];
+        let ok = true;
+        for (const [A, Bb, C, E] of [P, Q]) { const n = samples(A, Bb, C, E); prev = null; for (let i = 0; i <= n && ok; i++) { const pt = scr(...bez(A, Bb, C, E, i / n)); if (blocked(pt)) ok = false; } }
+        if (!ok) continue;
+        if (dbg) console.log("DBG free shape", f1, f2, h1, h2, e0v, e1v);
+        const r = Math.round;
+        el.setAttribute("d", `M${r(x0)},${r(Y0)} C${r(X1c)},${r(Yc1)} ${r(X2c)},${r(Yc2)} ${r(x1)},${r(Y1)} C${r(X2c)},${r(Yc2 + thk)} ${r(X1c)},${r(Yc1 + thk)} ${r(x0)},${r(Y0)}`);
+        return true;
+      }
+      if (dbg) console.log("DBG no clean shape", L.owners[0], obstacles.length, occ.size);
       return false;
     };
     const placeText = T => {
       const g = T.el; if (done.has(g)) return false; done.add(g);
       const free = (dx, dy) => {
         const b = { x0: T.x0 + dx, y0: T.y0 + dy, x1: T.x1 + dx, y1: T.y1 + dy };
-        for (const B of boxes) if (B !== T && !B.owners.some(o => T.owners.includes(o)) && overlap(b, B)) return false;
-        for (const L of lines) if (L.pts.some(p => inside(p, b))) return false;
+        // the same clearance as the check: a text must not even touch another mark or a line
+        const near = (a, B) => Math.min(a.x1, B.x1) - Math.max(a.x0, B.x0) > -0.6 && Math.min(a.y1, B.y1) - Math.max(a.y0, B.y0) > -0.6;
+        for (const B of boxes) if (B !== T && !B.owners.some(o => T.owners.includes(o)) && near(b, B)) return false;
+        for (const L of lines) if (polyBox(L.pts, b)) return false;
         return true;
       };
       const k = pxPerUnit(g), lim = 14 * 180 * k, cands = [];
@@ -192,7 +317,23 @@ function pass({ SPEC, ends, fix, cross }) {
       const tx = Number(g.dataset.dx ?? 0) + best[0] / k, ty = Number(g.dataset.dy ?? 0) + best[1] / k;
       g.dataset.dx = tx; g.dataset.dy = ty; g.setAttribute("transform", `translate(${tx} ${ty})`); return true;
     };
-    for (const c of found) {
+    const kinds2 = c => [c.a.kind, c.b.kind];
+    for (const c0 of found) {
+      let c = c0;
+      if (c.type === "stub") { if (c.l.el.isConnected) { c.l.el.remove(); moved = true; } continue; }
+      if (c.type === "lines") {
+        // which one gives way: a slur (the shorter one if both are slurs), else a hairpin, else a tie; beams and brackets stay
+        const rank = L => ({ slur: 0, hairpin: 1, octave: 2, tie: 3, bracket: 4, beam: 5 }[L.kind] ?? 6);
+        const len = L => L.bb[2] - L.bb[0];
+        const [M, O] = [c.l, c.m].sort((a, b) => rank(a) - rank(b) || len(a) - len(b));
+        if (rank(M) > 4) continue;
+        // the other outline acts as a mark to avoid: a box around the touching part of it
+        const near = O.pts.filter(p => Math.hypot(p[0] - c.hit[0], p[1] - c.hit[1]) < 12);
+        const xs = near.map(p => p[0]), ys = near.map(p => p[1]);
+        const B = { kind: O.kind, owners: O.owners, label: O.kind, x0: Math.min(...xs) - 1, y0: Math.min(...ys) - 1, x1: Math.max(...xs) + 1, y1: Math.max(...ys) + 1 };
+        boxes.push(B);
+        c = { type: "line", l: M, b: B, hit: c.hit };
+      }
       if (c.type === "box") {
         // two accidentals of different voices drawn on top of each other: the lower one steps to the left (staggered)
         if (c.a.kind === "accid" && c.b.kind === "accid") {
@@ -209,6 +350,12 @@ function pass({ SPEC, ends, fix, cross }) {
           const k = pxPerUnit(g), tx = Number(g.dataset.dx ?? 0) - (A.x1 - H.x0 + 1.5) / k;
           if (Math.abs(tx) > 3 * 180) continue;
           g.dataset.dx = tx; g.setAttribute("transform", `translate(${tx} 0)`); moved = true; continue;
+        }
+        // a rest on a note of another voice moves away vertically (away from the note's centre)
+        if (kinds2(c).includes("rest") && !kinds2(c).includes("text")) {
+          const R = c.a.kind === "rest" ? c.a : c.b, O = R === c.a ? c.b : c.a;
+          const dir = Math.sign((R.y0 + R.y1) / 2 - (O.y0 + O.y1) / 2) || -1;
+          moved = shift(R.el, dir * STEP) || moved; continue;
         }
         // the text (or tuplet number) gives way; if both are texts, the later one
         const T = [c.b, c.a].find(x => x.kind === "text" || x.kind === "tnum");
@@ -266,7 +413,7 @@ function pass({ SPEC, ends, fix, cross }) {
           const p = svg.createSVGPoint(); p.x = c.hit[0]; p.y = c.hit[1]; const hx = p.matrixTransform(inv).x;
           // the piece of a tie that continues at the start of a system into a note with a reminder accidental, when there is
           // no room left beside the accidental: the parenthesized accidental shows the tie, the piece is not drawn
-          const dropSpan = () => { if (/\bspanning\b/.test(el.parentElement.getAttribute("class") ?? "")) { el.remove(); moved = true; } };
+          const dropSpan = () => { const g = el.parentElement; if (/\bspanning\b/.test(g.getAttribute("class") ?? "") || !g.id) { el.remove(); moved = true; } };
           const cut = 0.15 * 180, toU = px => { const q2 = svg.createSVGPoint(); q2.x = px; q2.y = c.hit[1]; return q2.matrixTransform(el.getScreenCTM().inverse()).x; };
           const bx0 = toU(c.b.x0), bx1 = toU(c.b.x1); // the mark's edges: the tie stops short of it
           if (Math.abs(hx - x1) < Math.abs(hx - x0)) { const nx = Math.min(x1, bx0) - cut; if (nx - x0 < 0.1 * 180) { dropSpan(); continue; } const s = (nx - x0) / (x1 - x0);
@@ -285,7 +432,9 @@ function pass({ SPEC, ends, fix, cross }) {
   }
   const out = found.map(c => c.type === "box"
     ? { measure: c.a.measure ?? c.b.measure, what: `${c.a.label} ⟂ ${c.b.label}`, at: c.at }
-    : { measure: c.l.measure ?? c.b.measure, what: `${c.l.kind} ⟂ ${c.b.label} [${c.l.owners[0] ?? ""}]`, at: c.at });
+    : c.type === "stub" ? { measure: c.l.measure, what: `tie stub too short [${c.l.owners[0] ?? ""}]`, at: c.at }
+    : c.type === "lines" ? { measure: c.l.measure ?? c.m.measure, what: `${c.l.kind} ⟂ ${c.m.kind} [${c.l.owners[0] ?? ""}|${c.m.owners[0] ?? ""}]`, at: c.at }
+    : { measure: c.l.measure ?? c.b.measure, what: `${c.l.kind} ⟂ ${c.b.label} [${c.l.owners[0] ?? ""}]`, other: c.b.owners?.[0] ?? "", at: c.at });
   return { found: out, moved };
 }
 
@@ -303,6 +452,7 @@ export async function resolveCollisions(pages, mei, { maxPasses = 70 } = {}) {
   const cross = [...mei.matchAll(/<slur\b([^>]*)>/g)].map(m => m[1]).filter(a => /\bstaff="\d+ \d+"/.test(a)).map(a => /xml:id="([^"]+)"/.exec(a)?.[1]).filter(Boolean);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1400, height: 2000 } });
+  if (process.env.DEBUG_SLURS) { SPEC.debug = process.env.DEBUG_SLURS.split(","); page.on("console", m => { if (m.text().startsWith("DBG")) console.log(m.text().slice(0, 600)); }); }
   const fixed = [], remaining = [];
   for (const [i, svg] of pages.entries()) {
     const size = /<svg[^>]*? (width="[^"]*" height="[^"]*")/.exec(svg)?.[1];
@@ -312,7 +462,7 @@ export async function resolveCollisions(pages, mei, { maxPasses = 70 } = {}) {
     r = await page.evaluate(pass, { SPEC, ends, fix: false, cross });
     const seen = new Set();
     for (const c of r.found) { const k = `${c.measure}|${c.what}`; if (seen.has(k)) continue; seen.add(k);
-      remaining.push({ page: i + 1, bar: barOf.get(c.measure) ?? "?", what: c.what, at: c.at }); }
+      remaining.push({ page: i + 1, bar: barOf.get(c.measure) ?? "?", what: c.what, other: c.other, at: c.at }); }
     let out = await page.evaluate(() => new XMLSerializer().serializeToString(document.querySelector("body > svg")));
     if (size) out = out.replace(SIZE, size);
     fixed.push(out);
@@ -325,7 +475,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { engrave } = await import("./verovio-layout.mjs");
   const mei = fs.readFileSync(process.argv[2], "utf8");
   const { pages: raw } = engrave(mei);
-  const { pages, remaining } = await resolveCollisions(raw, mei);
+  const { pages, remaining } = await resolveCollisions(raw, mei, { maxPasses: Number(process.env.PASSES ?? 70) }); // PASSES=0: detection only
   if (process.argv[3]) { // debug: pages with every remaining collision framed in red (check resolution, 1400 px wide)
     const sharp = (await import("sharp")).default;
     for (const [i, svg] of pages.entries()) {
@@ -334,7 +484,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       await sharp(base).composite([{ input: Buffer.from(`<svg width="1400" height="1980">${marks}</svg>`) }]).png().toFile(`${process.argv[3]}-${i + 1}.png`);
     }
   }
-  for (const c of remaining) console.log(`p. ${c.page} m. ${c.bar} : ${c.what} @${c.at.map(Math.round).join(",")}`);
+  for (const c of remaining) console.log(`p. ${c.page} m. ${c.bar} : ${c.what}${c.other ? ` {${c.other}}` : ""} @${c.at.map(Math.round).join(",")}`);
   console.log(`${remaining.length} collision(s) restante(s)`);
   process.exit(remaining.length ? 1 : 0);
 }

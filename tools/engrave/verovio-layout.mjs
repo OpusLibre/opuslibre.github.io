@@ -13,6 +13,9 @@ export const HOUSE = {
   pageWidth: 2940, pageHeight: 4158, pageMarginLeft: 154, pageMarginRight: 154, pageMarginTop: 140, pageMarginBottom: 280,
   scale: 37, spacingLinear: 0.4, spacingNonLinear: 0.62, spacingStaff: 18, spacingSystem: 14, justifyVertically: true,
   breaks: "auto", footer: "none", header: "auto",
+  // rounder slurs with movable ends and more room around them, tie halves long enough to read, accidentals given air
+  // (trials on Brahms 3/I, 04/12/2026: fewer collisions before the resolver runs)
+  slurCurveFactor: 1.5, slurEndpointFlexibility: 1, slurMargin: 2, tieMinLength: 4, leftMarginAccid: 1.5, rightMarginAccid: 0.8,
 };
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -54,6 +57,12 @@ function heads(svg, id) {
   const pts = [...svg.slice(i, j).matchAll(/class="notehead">\s*<use [^>]*translate\((-?\d+), (-?\d+)\)/g)].map(m => [Number(m[1]) + 0.55 * SP, Number(m[2])]);
   return pts.length ? pts : null;
 }
+/** « f passionato », « p mezza voce » : the words after a dynamic glyph start one staff space further right — the space
+ *  character alone is swallowed by the italic overhang of the Leipzig glyph (the words printed glued: « fpassionato »). */
+export function spaceDynamicWords(svg) {
+  return svg.replace(/(<tspan font-family="Leipzig"[^>]*>[^<]*<\/tspan>\s*<tspan font-size="\d+px")>([ \u00a0]\S)/g, '$1 dx="140">$2');
+}
+
 export function redrawCrossStaffSlurs(svg, slurs) {
   for (const { id, start, end, dir } of slurs) {
     const a = heads(svg, start), b = heads(svg, end);
@@ -122,7 +131,7 @@ function balance(mei, opts) {
 
 /** SVG pages of an MEI document in the house layout. */
 export function engrave(mei, { options = {}, head } = {}) {
-  const opts = { ...HOUSE, ...options };
+  const opts = { ...HOUSE, ...(process.env.VRV_EXTRA ? JSON.parse(process.env.VRV_EXTRA) : {}), ...options }; // VRV_EXTRA: trials of engraving options
   mei = houseTuplets(mei);
   if (head) mei = mei.replace(/<pgHead\b[\s\S]*?<\/pgHead>/, "").replace(/(<scoreDef\b[^>]*>)/, `$1${head}`);
   const b = balance(mei, opts);
@@ -132,6 +141,6 @@ export function engrave(mei, { options = {}, head } = {}) {
   const cross = [...b.mei.matchAll(/<slur\b([^>]*)\/?>/g)].map(m => m[1]).filter(a => /\bstaff="\d+ \d+"/.test(a))
     .map(a => ({ id: /xml:id="([^"]+)"/.exec(a)?.[1], start: /startid="#([^"]+)"/.exec(a)?.[1], end: /endid="#([^"]+)"/.exec(a)?.[1], dir: /curvedir="([^"]+)"/.exec(a)?.[1] }))
     .filter(x => x.id && x.start && x.end);
-  for (let p = 1; p <= tk.getPageCount(); p++) pages.push(redrawCrossStaffSlurs(roundTupletBrackets(tk.renderToSVG(p)), cross));
+  for (let p = 1; p <= tk.getPageCount(); p++) pages.push(spaceDynamicWords(redrawCrossStaffSlurs(roundTupletBrackets(tk.renderToSVG(p)), cross)));
   return { pages, summary: b.summary, width: opts.pageWidth, height: opts.pageHeight };
 }
