@@ -142,6 +142,9 @@ function versesMarkup(blocks) {
   return `\\pageBreak\n\\markup \\fontsize #-1 \\fill-line { \\null ${blocks.map(column).join(" \\null ")} \\null }`;
 }
 
+/** Year of this edition (the score's publication date in the catalogue), shown in the page footer. */
+const editionYear = (meta) => String(meta.ajout instanceof Date ? meta.ajout.getFullYear() : /\d{4}/.exec(String(meta.ajout ?? ""))?.[0] ?? new Date().getFullYear());
+
 /** Composer, title, work and version lines shared by the music header and the cover. */
 function texts(meta, composer, versionLabel) {
   const work = [meta.recueil, meta.reference].filter(Boolean).join(" · ");
@@ -333,7 +336,7 @@ export async function engraveMuseScorePdf({ musicxml, meta, composer, credit, ve
     await writeFile(path.join(dir, "in.xml"), museScoreXml(musicxml, {
       title: meta.titre, subtitle, version: pageVersion,
       composer: composer.dates ? `${composer.name} (${composer.dates.replace("–", " – ")})` : composer.name,
-      source: `${sourceShort} · partition libre (${credit.licence})`,
+      source: editionYear(meta),
     }));
     const env = { ...process.env, MU_QT_QPA_PLATFORM: "offscreen", QT_QPA_PLATFORM: "offscreen" };
     const extra = path.join(homedir(), ".local/opt/musescore/extra/root/usr/lib/x86_64-linux-gnu");
@@ -387,6 +390,7 @@ export async function engravePdf({ musicxml, meta, composer, credit, versionLabe
       `olRunning = ${lyString(`${meta.titre} — ${composer.short}`)}`,
       `olSource = ${lyString(sourceShort)}`,
       `olLicence = ${lyString(`partition libre (${credit.licence})`)}`,
+      `olYear = ${lyString(editionYear(meta))}`,
       `olUrl = ${lyString(`opuslibre.github.io/fr/partitions/${slug}/`)}`,
       `olEmblem = ${lyString(path.join(STYLE, "clef.png"))}`,
       `olCover = ${coverPage ? "##t" : "##f"}`,

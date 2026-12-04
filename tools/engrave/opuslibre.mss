@@ -514,11 +514,11 @@
     <showFooter>1</showFooter>
     <footerFirstPage>1</footerFirstPage>
     <footerOddEven>0</footerOddEven>
-    <evenFooterL>OPUS LIBRE · ÉDITION</evenFooterL>
-    <evenFooterC>$:source:</evenFooterC>
+    <evenFooterL>OPUS LIBRE · ÉDITION $:source:</evenFooterL>
+    <evenFooterC></evenFooterC>
     <evenFooterR></evenFooterR>
-    <oddFooterL>OPUS LIBRE · ÉDITION</oddFooterL>
-    <oddFooterC>$:source:</oddFooterC>
+    <oddFooterL>OPUS LIBRE · ÉDITION $:source:</oddFooterL>
+    <oddFooterC></oddFooterC>
     <oddFooterR></oddFooterR>
     <voltaPosAbove x="0" y="-3"/>
     <voltaHook>2.2</voltaHook>

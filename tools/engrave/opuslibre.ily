@@ -1,6 +1,6 @@
 %% Opus Libre house style for LilyPond (included by scripts/engrave.mjs).
 %% The including file defines, before \include:
-%%   olTitle olOriginal olWork olComposer olDates olVersion olArranger olRunning olSource olLicence olUrl
+%%   olTitle olOriginal olWork olComposer olDates olVersion olArranger olRunning olSource olLicence olUrl olYear
 %%   olEmblem: path of clef.eps
 %%   olCover: ##t when a cover page precedes the music (then the music page starts at 2).
 
@@ -52,14 +52,14 @@
   }
   evenHeaderMarkup = \oddHeaderMarkup
 
-  %% Every page: the edition, discreet, in one line (clef + OPUS LIBRE · ÉDITION, then source and licence).
+  %% Every page: the edition and its year, discreet (clef + OPUS LIBRE · ÉDITION 2026); source and licence are on the edition page.
   oddFooterMarkup = \markup \with-color "#666666" \fill-line {
     \line {
       \raise #-0.55 \image #Y #2.3 \olEmblem
       \hspace #0.6
-      \fontsize #-3.4 \caps "Opus Libre · Édition"
+      \fontsize #-3.4 \caps \concat { "Opus Libre · Édition " \olYear }
     }
-    \fontsize #-3.4 \concat { \olSource " · " \olLicence }
+    \null
     \if \on-first-page \unless \on-last-page { \fontsize #-3 \fromproperty #'page:page-number-string }
   }
   evenFooterMarkup = \oddFooterMarkup

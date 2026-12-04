@@ -42,7 +42,7 @@ Chaque point dit **comment on le vérifie** : [auto] = contrôlé par le build (
 
 21. Titre en français, titre original, recueil et numéro, compositeur et dates, version : sur la première page de musique. [œil]
 22. Couverture seulement pour un original de plusieurs pages, jamais pour un air traditionnel. [auto]
-23. Pied de page discret : clef, « Opus Libre · Édition », source, licence ; numéros de page à partir de la 2e page de musique. [auto]
+23. Pied de page discret : clef et « Opus Libre · Édition » suivi de l'année de l'édition ; ni source ni licence (page d'édition et site) ; numéros de page à partir de la 2e page de musique. [auto]
 24. Couplets imprimés à part : en colonnes, sur leur propre page s'ils ne tiennent pas, jamais au milieu de la musique. [auto]
 
 ## 6. Contre-examen (« challenge ») de cette liste
