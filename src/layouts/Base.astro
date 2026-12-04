@@ -12,8 +12,10 @@ interface Props {
   section?: "partitions" | "compositeurs" | "niveaux" | "instruments";
   /** The catalogue and home pages carry their own large search field. */
   headerSearch?: boolean;
+  /** Error pages: no canonical address, not indexed. */
+  noindex?: boolean;
 }
-const { headerSearch = true, title, description = "Catalogue de partitions libres : œuvres originales et versions par niveau, à lire, écouter et imprimer.", section } = Astro.props;
+const { headerSearch = true, noindex = false, title, description = "Catalogue de partitions libres : œuvres originales et versions par niveau, à lire, écouter et imprimer.", section } = Astro.props;
 const NAV = [
   { id: "partitions", href: "/fr/partitions/", label: "Partitions" },
   { id: "compositeurs", href: "/fr/compositeurs/", label: "Compositeurs" },
@@ -31,9 +33,11 @@ const NAV = [
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="alternate" hreflang="fr" href={new URL(Astro.url.pathname, Astro.site)} />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    {noindex ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+      <link rel="alternate" hreflang="fr" href={new URL(Astro.url.pathname, Astro.site)} />
+      <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    </>}
     <meta property="og:title" content={`${title} — Opus Libre`} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="Opus Libre" />
