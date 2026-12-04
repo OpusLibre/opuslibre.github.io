@@ -135,13 +135,15 @@ function pass({ SPEC, ends, fix, cross }) {
       const m = el.getScreenCTM(), svg = el.ownerSVGElement;
       const scr = (x, y) => { const pt = svg.createSVGPoint(); pt.x = x; pt.y = y; const q2 = pt.matrixTransform(m); return [q2.x, q2.y]; };
       const bez = (P0, P1, P2, P3, t) => { const u = 1 - t; return [u*u*u*P0[0] + 3*u*u*t*P1[0] + 3*u*t*t*P2[0] + t*t*t*P3[0], u*u*u*P0[1] + 3*u*u*t*P1[1] + 3*u*t*t*P2[1] + t*t*t*P3[1]]; };
+      // samples about every pixel along the curve (a fixed count skipped thin accidentals on long slurs)
+      const samples = (...P4) => { const q = P4.map(p2 => scr(...p2)); let len = 0; for (let i = 1; i < 4; i++) len += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); return Math.max(160, Math.ceil(len)); };
       const pts0 = [scr(x0, y0), scr(x1, y1), scr(a1, b1), scr(a2, b2)], pad = 8 * 180 * m.a;
       const bx = [Math.min(...pts0.map(p2 => p2[0])) - pad, Math.min(...pts0.map(p2 => p2[1])) - pad, Math.max(...pts0.map(p2 => p2[0])) + pad, Math.max(...pts0.map(p2 => p2[1])) + pad];
       const obstacles = boxes.filter(B => !B.owners.some(o => ownIds.has(o)) && B.kind !== "stem"
         && B.x1 > bx[0] && B.x0 < bx[2] && B.y1 > bx[1] && B.y0 < bx[3]);
       const clean = (Y0, Y1, D) => {
         const P = [[x0, Y0], [a1, b1 + D], [a2, b2 + D], [x1, Y1]], Q = [[x1, Y1], [c1, e1 + D], [c2, e2 + D], [x0, Y0]];
-        for (const [A, B2, C, E] of [P, Q]) for (let i = 0; i <= 160; i++) { const pt = scr(...bez(A, B2, C, E, i / 160)); if (obstacles.some(B => inside(pt, B))) return false; }
+        for (const [A, B2, C, E] of [P, Q]) { const n = samples(A, B2, C, E); for (let i = 0; i <= n; i++) { const pt = scr(...bez(A, B2, C, E, i / n)); if (obstacles.some(B => inside(pt, B))) return false; } }
         return true;
       };
       const up = (b1 + b2) / 2 < (y0 + y1) / 2 ? -1 : 1, sp = 180, cands = [];
@@ -166,7 +168,7 @@ function pass({ SPEC, ends, fix, cross }) {
         const Y0 = y0 + side * e0 * sp, Y1 = y1 + side * e1v * sp, D = side * dd * sp;
         const P = [[X0, Y0], [ax1, B1 + D], [ax2, B2 + D], [X1, Y1]], Q = [[X1, Y1], [cx1, E1 + D], [cx2, E2 + D], [X0, Y0]];
         let ok = true;
-        for (const [A, Bb, C, E] of [P, Q]) { for (let i = 0; i <= 160 && ok; i++) { const pt = scr(...bez(A, Bb, C, E, i / 160)); if (obstacles.some(B => inside(pt, B))) ok = false; } }
+        for (const [A, Bb, C, E] of [P, Q]) { const n = samples(A, Bb, C, E); for (let i = 0; i <= n && ok; i++) { const pt = scr(...bez(A, Bb, C, E, i / n)); if (obstacles.some(B => inside(pt, B))) ok = false; } }
         if (!ok) continue;
         const r = Math.round;
         el.setAttribute("d", `M${r(X0)},${r(Y0)} C${r(ax1)},${r(B1 + D)} ${r(ax2)},${r(B2 + D)} ${r(X1)},${r(Y1)} C${r(cx1)},${r(E1 + D)} ${r(cx2)},${r(E2 + D)} ${r(X0)},${r(Y0)}`);
