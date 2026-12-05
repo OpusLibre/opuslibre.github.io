@@ -179,8 +179,10 @@ function pass({ SPEC, ends, fix, cross }) {
         if (segSeg(a[0], a[1], b[0], b[1], TOL)) { hit = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]; break; } }
       if (hit) break; }
     if (!hit) continue;
-    // a slur leaving its note for the other staff crosses that note's own beam (Singer, Brahms 3/I m. 163): allowed
-    if (endsTouch(A, B) || endsTouch(B, A)) continue;
+    // a slur meets the beam of its own end note only at that end (within one staff space): when it crosses the beam
+    // further on, it must start from the stem end instead (user rule, 05/12/2026, Brahms 3/I m. 97)
+    const atEnd = S => [S.pts[0], S.pts[Math.floor(S.pts.length / 2)]].some(p => Math.hypot(p[0] - hit[0], p[1] - hit[1]) < 9);
+    if ((endsTouch(A, B) && atEnd(A)) || (endsTouch(B, A) && atEnd(B))) continue;
     found.push({ type: "lines", l: A, m: B, hit, at: [hit[0] - 3, hit[1] - 3, hit[0] + 3, hit[1] + 3] });
   }
 
@@ -227,7 +229,7 @@ function pass({ SPEC, ends, fix, cross }) {
       const endIds = [...ownIds];
       const ownBeam = O => O.kind === "beam" && endIds.some(id => id && O.el.closest("g.beam")?.querySelector(`[id="${id}"]`));
       for (const O of lines) {
-        if (O.el === el || (O.owners[0] && O.owners[0] === L.owners[0]) || !O.bb || ownBeam(O)) continue;
+        if (O.el === el || (O.owners[0] && O.owners[0] === L.owners[0]) || !O.bb || (ownBeam(O) && !el.dataset.stemEnd)) continue;
         if (O.bb[2] < bx[0] || O.bb[0] > bx[2] || O.bb[3] < bx[1] || O.bb[1] > bx[3]) continue;
         for (let i = 0; i + 1 < O.pts.length; i++) { const a = O.pts[i], b = O.pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2));
           for (let k = 0; k <= n; k++) { const x = Math.round(a[0] + (b[0] - a[0]) * k / n), y = Math.round(a[1] + (b[1] - a[1]) * k / n);
@@ -317,11 +319,48 @@ function pass({ SPEC, ends, fix, cross }) {
       const tx = Number(g.dataset.dx ?? 0) + best[0] / k, ty = Number(g.dataset.dy ?? 0) + best[1] / k;
       g.dataset.dx = tx; g.dataset.dy = ty; g.setAttribute("transform", `translate(${tx} ${ty})`); return true;
     };
+    // When the stem of a slur's end note points the slur's way (slur above, stem up), the slur starts from the stem end,
+    // beyond the beam, instead of from the head: a flatter curve that does not cut through the beam and the notes under it
+    // (user rule, 05/12/2026: « pour réduire la courbure de la ligature et éviter la collision avec la croche, il est plus
+    // judicieux de partir du haut de la note »). The curve is redrawn between the new ends, then the usual search runs.
+    const stemEnd = (S, Bm) => {
+      const el = S.el; if (el.dataset.stemEnd) return false;
+      const g = Bm.el.closest("g.beam"); if (!g) return false;
+      const nums = el.getAttribute("d").match(/-?\d+(\.\d+)?/g)?.map(Number); if (!nums || nums.length !== 14) return false;
+      const [x0, y0, a1, b1, a2, b2, x1, y1, c1, e1, c2, e2] = nums;
+      const up = (b1 + b2) / 2 < (y0 + y1) / 2 ? -1 : 1;
+      const m = el.getScreenCTM(), inv = m.inverse(), svg = el.ownerSVGElement;
+      const toSvg = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(inv); return [q.x, q.y]; };
+      const E = [[x0, y0], [x1, y1]]; let changed = false;
+      for (const [k, id] of (ends[S.owners[0]] ?? []).entries()) {
+        const n = id && document.getElementById(id); if (!n || !g.contains(n)) continue;
+        const stem = n.querySelector("g.stem > path") ?? n.closest("g.chord")?.querySelector(":scope > g.stem > path"); if (!stem) continue;
+        const heads = [...(n.closest("g.chord") ?? n).querySelectorAll("g.notehead use")].map(h => h.getBoundingClientRect()); if (!heads.length) continue;
+        const r = stem.getBoundingClientRect(), stemUp = r.top < Math.min(...heads.map(h => h.top)) - 2;
+        if ((up < 0) !== stemUp) continue;
+        const sx = (r.left + r.right) / 2, ys = [];
+        for (const O of lines) if (O.kind === "beam" && O.el.closest("g.beam") === g)
+          for (let i = 0; i + 1 < O.pts.length; i++) { const a = O.pts[i], b = O.pts[i + 1];
+            if (a[0] !== b[0] && (a[0] - sx) * (b[0] - sx) <= 0) ys.push(a[1] + (b[1] - a[1]) * (sx - a[0]) / (b[0] - a[0])); }
+        const tip = up < 0 ? Math.min(r.top, ...ys) : Math.max(r.bottom, ...ys), gap = 0.5 * 180 * m.a;
+        E[k] = toSvg(sx, tip + up * gap); changed = true;
+      }
+      if (!changed) return false;
+      el.dataset.stemEnd = "1";
+      const [[X0, Y0], [X1, Y1]] = E, len = Math.hypot(X1 - X0, Y1 - Y0), h = up * Math.min(Math.max(0.12 * len, 1.2 * 180), 2.5 * 180);
+      const thk = ((e2 - b1) + (e1 - b2)) / 2;
+      const P1 = [X0 + 0.25 * (X1 - X0), Y0 + 0.25 * (Y1 - Y0) + h], P2 = [X0 + 0.75 * (X1 - X0), Y0 + 0.75 * (Y1 - Y0) + h], r = Math.round;
+      el.setAttribute("d", `M${r(X0)},${r(Y0)} C${r(P1[0])},${r(P1[1])} ${r(P2[0])},${r(P2[1])} ${r(X1)},${r(Y1)} C${r(P2[0])},${r(P2[1] + thk)} ${r(P1[0])},${r(P1[1] + thk)} ${r(X0)},${r(Y0)}`);
+      return true;
+    };
     const kinds2 = c => [c.a.kind, c.b.kind];
     for (const c0 of found) {
       let c = c0;
       if (c.type === "stub") { if (c.l.el.isConnected) { c.l.el.remove(); moved = true; } continue; }
       if (c.type === "lines") {
+        // a slur crossing the beam of its own end note, whose stem points the slur's way: that end goes to the stem end
+        const S0 = [c.l, c.m].find(x => x.kind === "slur"), Bm0 = S0 && [c.l, c.m].find(x => x.kind === "beam");
+        if (S0 && Bm0 && stemEnd(S0, Bm0)) { moved = true; continue; }
         // which one gives way: a slur (the shorter one if both are slurs), else a hairpin, else a tie; beams and brackets stay
         const rank = L => ({ slur: 0, hairpin: 1, octave: 2, tie: 3, bracket: 4, beam: 5 }[L.kind] ?? 6);
         const len = L => L.bb[2] - L.bb[0];
