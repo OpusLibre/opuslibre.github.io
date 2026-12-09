@@ -1,0 +1,1 @@
+var e=document.querySelector(`.menu`),t=window.matchMedia(`(min-width: 760px)`),n=()=>{e&&(e.open=t.matches)};n(),t.addEventListener(`change`,n);

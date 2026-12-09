@@ -1,0 +1,1 @@
+import{t as e}from"./_slug_.astro_astro_type_script_index_0_lang.BZpR2_VG.js";var t=e(((e,t)=>{t.exports={}}));export default t();
